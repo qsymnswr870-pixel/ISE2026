@@ -40,6 +40,8 @@
         <th scope="col">Rented from</th>
         <th scope="col">Returned to</th>
         <th scope="col">Fee</th>
+        <th scope="col">Payment status</th>
+        <th scope="col">Action</th>
       </tr>
     </thead>
     <tbody id="history-rows"></tbody>
@@ -81,6 +83,21 @@
       row.insertCell().textContent = pickupStation;
       row.insertCell().textContent = returnStation;
       row.insertCell().textContent = `${fee} CNY`;
+
+      const paymentStatus = row.insertCell();
+      paymentStatus.textContent = "Unpaid";
+
+      const payButton = document.createElement("button");
+      payButton.type = "button";
+      payButton.textContent = "Simulate payment";
+      row.insertCell().append(payButton);
+
+      payButton.addEventListener("click", () => {
+        paymentStatus.textContent = "Paid";
+        payButton.disabled = true;
+        rentalStatus.textContent = `Simulated payment completed: ${fee} CNY.`;
+      });
+
       emptyHistory.hidden = true;
       historyTable.hidden = false;
     }
