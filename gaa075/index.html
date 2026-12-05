@@ -28,6 +28,11 @@
     <option value="library">Library Station</option>
     <option value="center">Student Center Station</option>
   </select>
+    <label for="station-code">Station code (QR simulation):</label>
+  <input id="station-code" type="text" aria-describedby="station-code-help">
+  <p id="station-code-help">
+    Demo codes: Library Station = LIB-01, Student Center Station = CTR-02.
+  </p>
   <button id="rent" type="button">Rent a power bank</button>
   <button id="return" type="button" disabled>Return power bank</button>
   <p id="status" role="status"></p>
@@ -146,6 +151,17 @@
     stationSelect.addEventListener("change", updateDisplay);
 
     rentButton.addEventListener("click", () => {
+            const stationCodes = { library: "LIB-01", center: "CTR-02" };
+      const codeInput = document.getElementById("station-code");
+      const enteredCode = codeInput.value.trim().toUpperCase();
+
+      if (enteredCode !== stationCodes[stationSelect.value]) {
+        rentalStatus.textContent = "Enter the correct code for the selected station.";
+        codeInput.focus();
+        return;
+      }
+
+      codeInput.value = "";
       const station = state.stations[stationSelect.value];
       station.available -= 1;
       state.activeRental = { pickupStation: station.name, startedAt: Date.now() };
