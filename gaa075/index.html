@@ -7,19 +7,39 @@
 <body>
   <h1>Power Bank Rental System</h1>
 
-  <section>
-    <h2>Library Station</h2>
-    <p>Available power banks: <span id="available">3</span></p>
-    <p>Empty return slots: <span id="empty-slots">2</span></p>
-    <p>Rental rate: 2 CNY per started hour</p>
-    <button id="rent" type="button">Rent a power bank</button>
-    <button id="return" type="button" disabled>Return power bank</button>
-    <p id="status" role="status"></p>
-  </section>
+  <h2>Station availability</h2>
+  <ul>
+    <li>
+      Library Station:
+      <span id="library-available">3</span> available,
+      <span id="library-slots">2</span> empty return slots
+    </li>
+    <li>
+      Student Center Station:
+      <span id="center-available">2</span> available,
+      <span id="center-slots">2</span> empty return slots
+    </li>
+  </ul>
+
+  <p>Rental rate: 2 CNY per started hour</p>
+
+  <label for="station">Choose a station:</label>
+  <select id="station">
+    <option value="library">Library Station</option>
+    <option value="center">Student Center Station</option>
+  </select>
+
+  <button id="rent" type="button">Rent a power bank</button>
+  <button id="return" type="button" disabled>Return power bank</button>
+  <p id="status" role="status"></p>
 
   <script>
-    const available = document.getElementById("available");
-    const emptySlots = document.getElementById("empty-slots");
+    const stations = {
+      library: { name: "Library Station", capacity: 5, available: 3 },
+      center: { name: "Student Center Station", capacity: 4, available: 2 }
+    };
+
+    const stationSelect = document.getElementById("station");
     const rentButton = document.getElementById("rent");
     const returnButton = document.getElementById("return");
     const rentalStatus = document.getElementById("status");
@@ -27,27 +47,43 @@
     const millisecondsPerHour = 60 * 60 * 1000;
     let rentalStartedAt = null;
 
+    function updateDisplay() {
+      for (const [id, station] of Object.entries(stations)) {
+        document.getElementById(`${id}-available`).textContent = station.available;
+        document.getElementById(`${id}-slots`).textContent =
+          station.capacity - station.available;
+      }
+
+      const selected = stations[stationSelect.value];
+      rentButton.disabled = rentalStartedAt !== null || selected.available === 0;
+      returnButton.disabled =
+        rentalStartedAt === null || selected.available === selected.capacity;
+    }
+
+    stationSelect.addEventListener("change", updateDisplay);
+
     rentButton.addEventListener("click", () => {
+      const station = stations[stationSelect.value];
+      station.available -= 1;
       rentalStartedAt = Date.now();
-      available.textContent = Number(available.textContent) - 1;
-      emptySlots.textContent = Number(emptySlots.textContent) + 1;
-      rentalStatus.textContent = "Rental started.";
-      rentButton.disabled = true;
-      returnButton.disabled = false;
+      rentalStatus.textContent = `Rental started at ${station.name}.`;
+      updateDisplay();
     });
 
     returnButton.addEventListener("click", () => {
+      const station = stations[stationSelect.value];
       const elapsed = Date.now() - rentalStartedAt;
       const billedHours = Math.max(1, Math.ceil(elapsed / millisecondsPerHour));
       const fee = billedHours * hourlyRate;
 
-      available.textContent = Number(available.textContent) + 1;
-      emptySlots.textContent = Number(emptySlots.textContent) - 1;
-      rentalStatus.textContent = `Power bank returned. Rental fee: ${fee} CNY.`;
+      station.available += 1;
       rentalStartedAt = null;
-      rentButton.disabled = false;
-      returnButton.disabled = true;
+      rentalStatus.textContent =
+        `Power bank returned to ${station.name}. Rental fee: ${fee} CNY.`;
+      updateDisplay();
     });
+
+    updateDisplay();
   </script>
 </body>
 </html>
