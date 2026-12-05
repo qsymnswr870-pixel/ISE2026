@@ -11,13 +11,13 @@
   <ul>
     <li>
       Library Station:
-      <span id="library-available">3</span> available,
-      <span id="library-slots">2</span> empty return slots
+      <span id="library-available"></span> available,
+      <span id="library-slots"></span> empty return slots
     </li>
     <li>
       Student Center Station:
-      <span id="center-available">2</span> available,
-      <span id="center-slots">2</span> empty return slots
+      <span id="center-available"></span> available,
+      <span id="center-slots"></span> empty return slots
     </li>
   </ul>
 
@@ -28,10 +28,22 @@
     <option value="library">Library Station</option>
     <option value="center">Student Center Station</option>
   </select>
-
   <button id="rent" type="button">Rent a power bank</button>
   <button id="return" type="button" disabled>Return power bank</button>
   <p id="status" role="status"></p>
+
+  <h2>Rental history</h2>
+  <p id="empty-history">No completed rentals yet.</p>
+  <table id="history" hidden>
+    <thead>
+      <tr>
+        <th scope="col">Rented from</th>
+        <th scope="col">Returned to</th>
+        <th scope="col">Fee</th>
+      </tr>
+    </thead>
+    <tbody id="history-rows"></tbody>
+  </table>
 
   <script>
     const stations = {
@@ -43,9 +55,13 @@
     const rentButton = document.getElementById("rent");
     const returnButton = document.getElementById("return");
     const rentalStatus = document.getElementById("status");
+    const historyTable = document.getElementById("history");
+    const historyRows = document.getElementById("history-rows");
+    const emptyHistory = document.getElementById("empty-history");
+
     const hourlyRate = 2;
     const millisecondsPerHour = 60 * 60 * 1000;
-    let rentalStartedAt = null;
+    let activeRental = null;
 
     function updateDisplay() {
       for (const [id, station] of Object.entries(stations)) {
@@ -55,9 +71,18 @@
       }
 
       const selected = stations[stationSelect.value];
-      rentButton.disabled = rentalStartedAt !== null || selected.available === 0;
+      rentButton.disabled = activeRental !== null || selected.available === 0;
       returnButton.disabled =
-        rentalStartedAt === null || selected.available === selected.capacity;
+        activeRental === null || selected.available === selected.capacity;
+    }
+
+    function addHistoryRow(pickupStation, returnStation, fee) {
+      const row = historyRows.insertRow();
+      row.insertCell().textContent = pickupStation;
+      row.insertCell().textContent = returnStation;
+      row.insertCell().textContent = `${fee} CNY`;
+      emptyHistory.hidden = true;
+      historyTable.hidden = false;
     }
 
     stationSelect.addEventListener("change", updateDisplay);
@@ -65,19 +90,20 @@
     rentButton.addEventListener("click", () => {
       const station = stations[stationSelect.value];
       station.available -= 1;
-      rentalStartedAt = Date.now();
+      activeRental = { pickupStation: station.name, startedAt: Date.now() };
       rentalStatus.textContent = `Rental started at ${station.name}.`;
       updateDisplay();
     });
 
     returnButton.addEventListener("click", () => {
       const station = stations[stationSelect.value];
-      const elapsed = Date.now() - rentalStartedAt;
+      const elapsed = Date.now() - activeRental.startedAt;
       const billedHours = Math.max(1, Math.ceil(elapsed / millisecondsPerHour));
       const fee = billedHours * hourlyRate;
 
       station.available += 1;
-      rentalStartedAt = null;
+      addHistoryRow(activeRental.pickupStation, station.name, fee);
+      activeRental = null;
       rentalStatus.textContent =
         `Power bank returned to ${station.name}. Rental fee: ${fee} CNY.`;
       updateDisplay();
