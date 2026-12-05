@@ -135,6 +135,11 @@
       background: #dbece9;
     }
 
+    body > ul > li > button {
+      display: block;
+      margin: 10px 0 0;
+    }
+
     @media (max-width: 600px) {
       th,
       td {
@@ -149,33 +154,30 @@
   <h1>Power Bank Rental System</h1>
 
   <h2>Station availability</h2>
+  <p>To return a power bank, use the insertion button on the destination cabinet.</p>
   <ul>
     <li>
       Library Station:
       <span id="library-available"></span> available,
       <span id="library-slots"></span> empty return slots
+      <button id="library-return" type="button" disabled>Insert into Library cabinet (demo)</button>
     </li>
     <li>
       Student Center Station:
       <span id="center-available"></span> available,
       <span id="center-slots"></span> empty return slots
+      <button id="center-return" type="button" disabled>Insert into Student Center cabinet (demo)</button>
     </li>
   </ul>
 
-  <p>Rental rate: 2 CNY per started hour</p>
+  <p>Rental rate: 2 CNY per started hour. Fees are charged automatically on return (demo).</p>
 
-  <label for="station">Choose a station:</label>
+  <label for="station">Pickup station:</label>
   <select id="station">
     <option value="library">Library Station</option>
     <option value="center">Student Center Station</option>
   </select>
-    <label for="station-code">Station code (QR simulation):</label>
-  <input id="station-code" type="text" aria-describedby="station-code-help">
-  <p id="station-code-help">
-    Demo codes: Library Station = LIB-01, Student Center Station = CTR-02.
-  </p>
-  <button id="rent" type="button">Rent a power bank</button>
-  <button id="return" type="button" disabled>Return power bank</button>
+  <button id="rent" type="button">Rent a power bank (demo)</button>
   <p id="status" role="status"></p>
   <p id="storage-status" role="status"></p>
 <section>
@@ -212,7 +214,6 @@
   <script>
     const stationSelect = document.getElementById("station");
     const rentButton = document.getElementById("rent");
-    const returnButton = document.getElementById("return");
     const rentalStatus = document.getElementById("status");
     const storageStatus = document.getElementById("storage-status");
     const historyTable = document.getElementById("history");
@@ -260,13 +261,13 @@
         document.getElementById(`${id}-available`).textContent = station.available;
         document.getElementById(`${id}-slots`).textContent =
           station.capacity - station.available;
+        document.getElementById(`${id}-return`).disabled =
+          state.activeRental === null || station.available === station.capacity;
       }
 
       const selected = state.stations[stationSelect.value];
       rentButton.disabled =
         state.activeRental !== null || selected.available === 0;
-      returnButton.disabled =
-        state.activeRental === null || selected.available === selected.capacity;
     }
 
     function addHistoryRow(record) {
@@ -278,20 +279,22 @@
       const paymentStatus = row.insertCell();
       paymentStatus.textContent = record.paid ? "Paid" : "Unpaid";
 
-      const payButton = document.createElement("button");
-      payButton.type = "button";
-      payButton.textContent = "Simulate payment";
-      payButton.disabled = record.paid;
-      row.insertCell().append(payButton);
+      const paymentAction = row.insertCell();
+      if (!record.paid) {
+        const payButton = document.createElement("button");
+        payButton.type = "button";
+        payButton.textContent = "Simulate payment";
+        paymentAction.append(payButton);
 
-      payButton.addEventListener("click", () => {
-        record.paid = true;
-        saveState();
-        paymentStatus.textContent = "Paid";
-        payButton.disabled = true;
-        rentalStatus.textContent =
-          `Simulated payment completed: ${record.fee} CNY.`;
-      });
+        payButton.addEventListener("click", () => {
+          record.paid = true;
+          saveState();
+          paymentStatus.textContent = "Paid";
+          paymentAction.textContent = "";
+          rentalStatus.textContent =
+            `Simulated payment completed: ${record.fee} CNY.`;
+        });
+      }
 
       emptyHistory.hidden = true;
       historyTable.hidden = false;
@@ -300,17 +303,6 @@
     stationSelect.addEventListener("change", updateDisplay);
 
     rentButton.addEventListener("click", () => {
-            const stationCodes = { library: "LIB-01", center: "CTR-02" };
-      const codeInput = document.getElementById("station-code");
-      const enteredCode = codeInput.value.trim().toUpperCase();
-
-      if (enteredCode !== stationCodes[stationSelect.value]) {
-        rentalStatus.textContent = "Enter the correct code for the selected station.";
-        codeInput.focus();
-        return;
-      }
-
-      codeInput.value = "";
       const station = state.stations[stationSelect.value];
       station.available -= 1;
       state.activeRental = { pickupStation: station.name, startedAt: Date.now() };
@@ -320,15 +312,19 @@
       updateDisplay();
     });
 
-    returnButton.addEventListener("click", () => {
-      const station = state.stations[stationSelect.value];
+    function insertPowerBank(stationId) {
+      const station = state.stations[stationId];
+      if (state.activeRental === null || station.available === station.capacity) {
+        return;
+      }
+
       const elapsed = Date.now() - state.activeRental.startedAt;
       const billedHours = Math.max(1, Math.ceil(elapsed / millisecondsPerHour));
       const record = {
         pickupStation: state.activeRental.pickupStation,
         returnStation: station.name,
         fee: billedHours * hourlyRate,
-        paid: false
+        paid: true
       };
 
       station.available += 1;
@@ -337,10 +333,17 @@
 
       saveState();
       addHistoryRow(record);
-      rentalStatus.textContent =
-        `Power bank returned to ${station.name}. Rental fee: ${record.fee} CNY.`;
+      rentalStatus.textContent = "";
       updateDisplay();
-    });
+      updateRentalDue();
+      updateOperatorOverview();
+    }
+
+    for (const stationId of Object.keys(state.stations)) {
+      document.getElementById(`${stationId}-return`).addEventListener("click", () => {
+        insertPowerBank(stationId);
+      });
+    }
 
     for (const record of state.history) {
       addHistoryRow(record);
@@ -381,7 +384,6 @@
     }
 
     rentButton.addEventListener("click", updateRentalDue);
-    returnButton.addEventListener("click", updateRentalDue);
     overdueDemo.addEventListener("change", updateRentalDue);
 
     updateRentalDue();
@@ -399,7 +401,6 @@
     }
 
     rentButton.addEventListener("click", updateOperatorOverview);
-    returnButton.addEventListener("click", updateOperatorOverview);
     historyRows.addEventListener("click", updateOperatorOverview);
 
     updateOperatorOverview();
