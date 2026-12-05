@@ -32,7 +32,14 @@
   <button id="return" type="button" disabled>Return power bank</button>
   <p id="status" role="status"></p>
   <p id="storage-status" role="status"></p>
-
+<section>
+  <h2>Active rental</h2>
+  <p id="rental-due" role="status">No active rental.</p>
+  <label id="overdue-demo-control" hidden>
+    <input id="overdue-demo" type="checkbox">
+    Preview overdue status (demo)
+  </label>
+</section>
   <h2>Rental history</h2>
   <p id="empty-history">No completed rentals yet.</p>
   <table id="history" hidden>
@@ -180,6 +187,40 @@
     }
 
     updateDisplay();
+        const rentalDue = document.getElementById("rental-due");
+    const overdueDemoControl = document.getElementById("overdue-demo-control");
+    const overdueDemo = document.getElementById("overdue-demo");
+    const rentalPeriod = 24 * millisecondsPerHour;
+
+    function updateRentalDue() {
+      const rental = state.activeRental;
+      overdueDemoControl.hidden = rental === null;
+      let message = "No active rental.";
+
+      if (rental === null) {
+        overdueDemo.checked = false;
+      } else {
+        const dueAt = rental.startedAt + rentalPeriod;
+        const dueTime = new Date(dueAt).toLocaleString();
+        const overdue = Date.now() >= dueAt;
+        const label = overdueDemo.checked
+          ? "Overdue (demo preview)"
+          : overdue ? "Overdue" : "On time";
+
+        message = `${label}. Rented from ${rental.pickupStation}. Due: ${dueTime}.`;
+      }
+
+      if (rentalDue.textContent !== message) {
+        rentalDue.textContent = message;
+      }
+    }
+
+    rentButton.addEventListener("click", updateRentalDue);
+    returnButton.addEventListener("click", updateRentalDue);
+    overdueDemo.addEventListener("change", updateRentalDue);
+
+    updateRentalDue();
+    setInterval(updateRentalDue, 1000);
   </script>
 </body>
 </html>
