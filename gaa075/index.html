@@ -31,6 +31,7 @@
   <button id="rent" type="button">Rent a power bank</button>
   <button id="return" type="button" disabled>Return power bank</button>
   <p id="status" role="status"></p>
+  <p id="storage-status" role="status"></p>
 
   <h2>Rental history</h2>
   <p id="empty-history">No completed rentals yet.</p>
@@ -48,54 +49,87 @@
   </table>
 
   <script>
-    const stations = {
-      library: { name: "Library Station", capacity: 5, available: 3 },
-      center: { name: "Student Center Station", capacity: 4, available: 2 }
-    };
-
     const stationSelect = document.getElementById("station");
     const rentButton = document.getElementById("rent");
     const returnButton = document.getElementById("return");
     const rentalStatus = document.getElementById("status");
+    const storageStatus = document.getElementById("storage-status");
     const historyTable = document.getElementById("history");
     const historyRows = document.getElementById("history-rows");
     const emptyHistory = document.getElementById("empty-history");
 
+    const storageKey = "ise2026-gaa075-power-bank-rental-v1";
     const hourlyRate = 2;
     const millisecondsPerHour = 60 * 60 * 1000;
-    let activeRental = null;
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(storageKey);
+        if (saved !== null) {
+          return JSON.parse(saved);
+        }
+      } catch {
+        storageStatus.textContent = "Saved data could not be loaded.";
+      }
+
+      return {
+        stations: {
+          library: { name: "Library Station", capacity: 5, available: 3 },
+          center: { name: "Student Center Station", capacity: 4, available: 2 }
+        },
+        activeRental: null,
+        history: []
+      };
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(state));
+        storageStatus.textContent = "";
+      } catch {
+        storageStatus.textContent =
+          "This browser could not save the data. Keep this page open to retain your changes.";
+      }
+    }
+
+    const state = loadState();
 
     function updateDisplay() {
-      for (const [id, station] of Object.entries(stations)) {
+      for (const [id, station] of Object.entries(state.stations)) {
         document.getElementById(`${id}-available`).textContent = station.available;
         document.getElementById(`${id}-slots`).textContent =
           station.capacity - station.available;
       }
 
-      const selected = stations[stationSelect.value];
-      rentButton.disabled = activeRental !== null || selected.available === 0;
+      const selected = state.stations[stationSelect.value];
+      rentButton.disabled =
+        state.activeRental !== null || selected.available === 0;
       returnButton.disabled =
-        activeRental === null || selected.available === selected.capacity;
+        state.activeRental === null || selected.available === selected.capacity;
     }
 
-    function addHistoryRow(pickupStation, returnStation, fee) {
+    function addHistoryRow(record) {
       const row = historyRows.insertRow();
-      row.insertCell().textContent = pickupStation;
-      row.insertCell().textContent = returnStation;
-      row.insertCell().textContent = `${fee} CNY`;
+      row.insertCell().textContent = record.pickupStation;
+      row.insertCell().textContent = record.returnStation;
+      row.insertCell().textContent = `${record.fee} CNY`;
 
       const paymentStatus = row.insertCell();
-      paymentStatus.textContent = "Unpaid";
+      paymentStatus.textContent = record.paid ? "Paid" : "Unpaid";
 
       const payButton = document.createElement("button");
       payButton.type = "button";
       payButton.textContent = "Simulate payment";
+      payButton.disabled = record.paid;
       row.insertCell().append(payButton);
 
       payButton.addEventListener("click", () => {
+        record.paid = true;
+        saveState();
         paymentStatus.textContent = "Paid";
         payButton.disabled = true;
-        rentalStatus.textContent = `Simulated payment completed: ${fee} CNY.`;
+        rentalStatus.textContent =
+          `Simulated payment completed: ${record.fee} CNY.`;
       });
 
       emptyHistory.hidden = true;
@@ -105,26 +139,45 @@
     stationSelect.addEventListener("change", updateDisplay);
 
     rentButton.addEventListener("click", () => {
-      const station = stations[stationSelect.value];
+      const station = state.stations[stationSelect.value];
       station.available -= 1;
-      activeRental = { pickupStation: station.name, startedAt: Date.now() };
+      state.activeRental = { pickupStation: station.name, startedAt: Date.now() };
+
+      saveState();
       rentalStatus.textContent = `Rental started at ${station.name}.`;
       updateDisplay();
     });
 
     returnButton.addEventListener("click", () => {
-      const station = stations[stationSelect.value];
-      const elapsed = Date.now() - activeRental.startedAt;
+      const station = state.stations[stationSelect.value];
+      const elapsed = Date.now() - state.activeRental.startedAt;
       const billedHours = Math.max(1, Math.ceil(elapsed / millisecondsPerHour));
-      const fee = billedHours * hourlyRate;
+      const record = {
+        pickupStation: state.activeRental.pickupStation,
+        returnStation: station.name,
+        fee: billedHours * hourlyRate,
+        paid: false
+      };
 
       station.available += 1;
-      addHistoryRow(activeRental.pickupStation, station.name, fee);
-      activeRental = null;
+      state.history.push(record);
+      state.activeRental = null;
+
+      saveState();
+      addHistoryRow(record);
       rentalStatus.textContent =
-        `Power bank returned to ${station.name}. Rental fee: ${fee} CNY.`;
+        `Power bank returned to ${station.name}. Rental fee: ${record.fee} CNY.`;
       updateDisplay();
     });
+
+    for (const record of state.history) {
+      addHistoryRow(record);
+    }
+
+    if (state.activeRental !== null) {
+      rentalStatus.textContent =
+        `Active rental from ${state.activeRental.pickupStation}.`;
+    }
 
     updateDisplay();
   </script>
