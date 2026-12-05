@@ -59,7 +59,15 @@
     </thead>
     <tbody id="history-rows"></tbody>
   </table>
-
+  <details>
+    <summary>Operator overview (demo)</summary>
+    <ul>
+      <li>Available power banks across all stations: <span id="operator-available">0</span></li>
+      <li>Full stations: <span id="operator-full">0</span></li>
+      <li>Completed rentals: <span id="operator-completed">0</span></li>
+      <li>Pending payments: <span id="operator-pending">0</span></li>
+    </ul>
+  </details>
   <script>
     const stationSelect = document.getElementById("station");
     const rentButton = document.getElementById("rent");
@@ -237,6 +245,23 @@
 
     updateRentalDue();
     setInterval(updateRentalDue, 1000);
+        function updateOperatorOverview() {
+      const stations = Object.values(state.stations);
+      const available = stations.reduce((total, station) => total + station.available, 0);
+      const full = stations.filter((station) => station.available === station.capacity);
+      const pending = state.history.filter((record) => !record.paid);
+
+      document.getElementById("operator-available").textContent = available;
+      document.getElementById("operator-full").textContent = full.length;
+      document.getElementById("operator-completed").textContent = state.history.length;
+      document.getElementById("operator-pending").textContent = pending.length;
+    }
+
+    rentButton.addEventListener("click", updateOperatorOverview);
+    returnButton.addEventListener("click", updateOperatorOverview);
+    historyRows.addEventListener("click", updateOperatorOverview);
+
+    updateOperatorOverview();
   </script>
 </body>
 </html>
