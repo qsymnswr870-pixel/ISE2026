@@ -12,6 +12,7 @@
     <p>Available power banks: <span id="available">3</span></p>
     <p>Empty return slots: <span id="empty-slots">2</span></p>
     <button id="rent" type="button">Rent a power bank</button>
+    <button id="return" type="button" disabled>Return power bank</button>
     <p id="status" role="status"></p>
   </section>
 
@@ -19,13 +20,23 @@
     const available = document.getElementById("available");
     const emptySlots = document.getElementById("empty-slots");
     const rentButton = document.getElementById("rent");
-    const status = document.getElementById("status");
+    const returnButton = document.getElementById("return");
+    const rentalStatus = document.getElementById("status");
 
     rentButton.addEventListener("click", () => {
       available.textContent = Number(available.textContent) - 1;
       emptySlots.textContent = Number(emptySlots.textContent) + 1;
-      status.textContent = "Rental started.";
+      rentalStatus.textContent = "Rental started.";
       rentButton.disabled = true;
+      returnButton.disabled = false;
+    });
+
+    returnButton.addEventListener("click", () => {
+      available.textContent = Number(available.textContent) + 1;
+      emptySlots.textContent = Number(emptySlots.textContent) - 1;
+      rentalStatus.textContent = "Power bank returned.";
+      rentButton.disabled = false;
+      returnButton.disabled = true;
     });
   </script>
 </body>
