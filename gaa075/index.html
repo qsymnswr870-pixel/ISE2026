@@ -172,12 +172,12 @@
 
   <p>Rental rate: 2 CNY per started hour. Fees are charged automatically on return (demo).</p>
 
-  <label for="station">Pickup station:</label>
-  <select id="station">
-    <option value="library">Library Station</option>
-    <option value="center">Student Center Station</option>
-  </select>
-  <button id="rent" type="button">Rent a power bank (demo)</button>
+  <label for="station-code">Pickup station code (QR simulation):</label>
+  <input id="station-code" type="text" aria-describedby="station-code-help">
+  <button id="scan" type="button">Scan</button>
+  <button id="rent" type="button" disabled>Rent a power bank (demo)</button>
+  <p id="station-code-help">Library Station: LIB. Student Center Station: CTR.</p>
+  <p id="scan-status" role="status"></p>
   <p id="status" role="status"></p>
   <p id="storage-status" role="status"></p>
 <section>
@@ -194,7 +194,9 @@
     <thead>
       <tr>
         <th scope="col">Rented from</th>
+        <th scope="col">Pickup time</th>
         <th scope="col">Returned to</th>
+        <th scope="col">Return time</th>
         <th scope="col">Fee</th>
         <th scope="col">Payment status</th>
         <th scope="col">Action</th>
@@ -212,7 +214,9 @@
     </ul>
   </details>
   <script>
-    const stationSelect = document.getElementById("station");
+    const stationCode = document.getElementById("station-code");
+    const scanButton = document.getElementById("scan");
+    const scanStatus = document.getElementById("scan-status");
     const rentButton = document.getElementById("rent");
     const rentalStatus = document.getElementById("status");
     const storageStatus = document.getElementById("storage-status");
@@ -223,12 +227,18 @@
     const storageKey = "ise2026-gaa075-power-bank-rental-v1";
     const hourlyRate = 2;
     const millisecondsPerHour = 60 * 60 * 1000;
+    const pickupCodes = new Map([["LIB", "library"], ["CTR", "center"]]);
+    let scannedStationId = null;
 
     function loadState() {
       try {
         const saved = localStorage.getItem(storageKey);
         if (saved !== null) {
-          return JSON.parse(saved);
+          const parsed = JSON.parse(saved);
+          if (parsed?.stations?.library && parsed.stations.center &&
+              Array.isArray(parsed.history) && "activeRental" in parsed) {
+            return parsed;
+          }
         }
       } catch {
         storageStatus.textContent = "Saved data could not be loaded.";
@@ -265,15 +275,21 @@
           state.activeRental === null || station.available === station.capacity;
       }
 
-      const selected = state.stations[stationSelect.value];
+      const selected = state.stations[scannedStationId];
       rentButton.disabled =
-        state.activeRental !== null || selected.available === 0;
+        !selected || state.activeRental !== null || selected.available === 0;
+    }
+
+    function formatHistoryTime(timestamp) {
+      return Number.isFinite(timestamp) ? new Date(timestamp).toLocaleString() : "—";
     }
 
     function addHistoryRow(record) {
       const row = historyRows.insertRow();
       row.insertCell().textContent = record.pickupStation;
+      row.insertCell().textContent = formatHistoryTime(record.pickupTime);
       row.insertCell().textContent = record.returnStation;
+      row.insertCell().textContent = formatHistoryTime(record.returnTime);
       row.insertCell().textContent = `${record.fee} CNY`;
 
       const paymentStatus = row.insertCell();
@@ -300,10 +316,26 @@
       historyTable.hidden = false;
     }
 
-    stationSelect.addEventListener("change", updateDisplay);
+    stationCode.addEventListener("input", () => {
+      scannedStationId = null;
+      scanStatus.textContent = "";
+      updateDisplay();
+    });
+
+    scanButton.addEventListener("click", () => {
+      scannedStationId = pickupCodes.get(stationCode.value.trim().toUpperCase()) ?? null;
+      scanStatus.textContent = scannedStationId
+        ? `Pickup station: ${state.stations[scannedStationId].name}.`
+        : "Unknown station code. Enter LIB or CTR.";
+      updateDisplay();
+    });
 
     rentButton.addEventListener("click", () => {
-      const station = state.stations[stationSelect.value];
+      const station = state.stations[scannedStationId];
+      if (!station || state.activeRental !== null || station.available === 0) {
+        return;
+      }
+
       station.available -= 1;
       state.activeRental = { pickupStation: station.name, startedAt: Date.now() };
 
@@ -318,11 +350,15 @@
         return;
       }
 
-      const elapsed = Date.now() - state.activeRental.startedAt;
+      const pickupTime = state.activeRental.startedAt;
+      const returnTime = Date.now();
+      const elapsed = returnTime - pickupTime;
       const billedHours = Math.max(1, Math.ceil(elapsed / millisecondsPerHour));
       const record = {
         pickupStation: state.activeRental.pickupStation,
+        pickupTime,
         returnStation: station.name,
+        returnTime,
         fee: billedHours * hourlyRate,
         paid: true
       };
