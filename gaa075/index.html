@@ -1,0 +1,445 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Power Bank Rental System</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    html {
+      background: #eef4f3;
+      color: #172b2a;
+      font-family: system-ui, sans-serif;
+      line-height: 1.5;
+    }
+
+    body {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 24px clamp(16px, 4vw, 40px) 48px;
+    }
+
+    h1 {
+      margin: 0 0 24px;
+      padding-bottom: 16px;
+      border-bottom: 3px solid #08796d;
+      font-size: clamp(1.8rem, 5vw, 2.8rem);
+      line-height: 1.15;
+    }
+
+    h2 {
+      margin: 24px 0 12px;
+      font-size: 1.25rem;
+    }
+
+    body > ul {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+      gap: 12px;
+      padding: 0;
+      list-style: none;
+    }
+
+    body > ul > li,
+    section,
+    details {
+      padding: 16px;
+      border: 1px solid #c4d8d5;
+      border-radius: 12px;
+      background: #fff;
+    }
+
+    body > ul > li {
+      border-left: 4px solid #08796d;
+    }
+
+    section,
+    details {
+      margin-top: 16px;
+    }
+
+    section h2 {
+      margin-top: 0;
+    }
+
+    summary {
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    label {
+      font-weight: 600;
+    }
+
+    button,
+    input,
+    select {
+      max-width: 100%;
+      font: inherit;
+    }
+
+    button,
+    input[type="text"],
+    select {
+      min-height: 44px;
+      margin: 4px 4px 4px 0;
+      padding: 8px 12px;
+      border: 1px solid #698784;
+      border-radius: 8px;
+    }
+
+    button {
+      border-color: #075d54;
+      background: #075d54;
+      color: #fff;
+      cursor: pointer;
+    }
+
+    button:disabled {
+      border-color: #c4d8d5;
+      background: #e1e9e8;
+      color: #506360;
+      cursor: default;
+    }
+
+    :focus-visible {
+      outline: 3px solid #235bb2;
+      outline-offset: 3px;
+    }
+
+    #status:not(:empty),
+    #storage-status:not(:empty) {
+      padding: 10px 12px;
+      border-left: 4px solid #08796d;
+      background: #fff;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: #fff;
+    }
+
+    th,
+    td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #c4d8d5;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th {
+      background: #dbece9;
+    }
+
+    body > ul > li > button {
+      display: block;
+      margin: 10px 0 0;
+    }
+
+    @media (max-width: 600px) {
+      th,
+      td {
+        padding: 6px 4px;
+        overflow-wrap: anywhere;
+        font-size: 0.85rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <h1>Power Bank Rental System</h1>
+
+  <h2>Station availability</h2>
+  <p>To return a power bank, use the insertion button on the destination cabinet.</p>
+  <ul>
+    <li>
+      Library Station:
+      <span id="library-available"></span> available,
+      <span id="library-slots"></span> empty return slots
+      <button id="library-return" type="button" disabled>Insert into Library cabinet (demo)</button>
+    </li>
+    <li>
+      Student Center Station:
+      <span id="center-available"></span> available,
+      <span id="center-slots"></span> empty return slots
+      <button id="center-return" type="button" disabled>Insert into Student Center cabinet (demo)</button>
+    </li>
+  </ul>
+
+  <p>Rental rate: 2 CNY per started hour. Fees are charged automatically on return (demo).</p>
+
+  <label for="station-code">Pickup station code (QR simulation):</label>
+  <input id="station-code" type="text" aria-describedby="station-code-help">
+  <button id="scan" type="button">Scan</button>
+  <button id="rent" type="button" disabled>Rent a power bank (demo)</button>
+  <p id="station-code-help">Library Station: LIB. Student Center Station: CTR.</p>
+  <p id="scan-status" role="status"></p>
+  <p id="status" role="status"></p>
+  <p id="storage-status" role="status"></p>
+<section>
+  <h2>Active rental</h2>
+  <p id="rental-due" role="status">No active rental.</p>
+  <label id="overdue-demo-control" hidden>
+    <input id="overdue-demo" type="checkbox">
+    Preview overdue status (demo)
+  </label>
+</section>
+  <h2>Rental history</h2>
+  <p id="empty-history">No completed rentals yet.</p>
+  <table id="history" hidden>
+    <thead>
+      <tr>
+        <th scope="col">Rented from</th>
+        <th scope="col">Pickup time</th>
+        <th scope="col">Returned to</th>
+        <th scope="col">Return time</th>
+        <th scope="col">Fee</th>
+        <th scope="col">Payment status</th>
+        <th scope="col">Action</th>
+      </tr>
+    </thead>
+    <tbody id="history-rows"></tbody>
+  </table>
+  <details>
+    <summary>Operator overview (demo)</summary>
+    <ul>
+      <li>Available power banks across all stations: <span id="operator-available">0</span></li>
+      <li>Full stations: <span id="operator-full">0</span></li>
+      <li>Completed rentals: <span id="operator-completed">0</span></li>
+      <li>Pending payments: <span id="operator-pending">0</span></li>
+    </ul>
+  </details>
+  <script>
+    const stationCode = document.getElementById("station-code");
+    const scanButton = document.getElementById("scan");
+    const scanStatus = document.getElementById("scan-status");
+    const rentButton = document.getElementById("rent");
+    const rentalStatus = document.getElementById("status");
+    const storageStatus = document.getElementById("storage-status");
+    const historyTable = document.getElementById("history");
+    const historyRows = document.getElementById("history-rows");
+    const emptyHistory = document.getElementById("empty-history");
+
+    const storageKey = "ise2026-gaa075-power-bank-rental-v1";
+    const hourlyRate = 2;
+    const millisecondsPerHour = 60 * 60 * 1000;
+    const pickupCodes = new Map([["LIB", "library"], ["CTR", "center"]]);
+    let scannedStationId = null;
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(storageKey);
+        if (saved !== null) {
+          const parsed = JSON.parse(saved);
+          if (parsed?.stations?.library && parsed.stations.center &&
+              Array.isArray(parsed.history) && "activeRental" in parsed) {
+            return parsed;
+          }
+        }
+      } catch {
+        storageStatus.textContent = "Saved data could not be loaded.";
+      }
+
+      return {
+        stations: {
+          library: { name: "Library Station", capacity: 5, available: 3 },
+          center: { name: "Student Center Station", capacity: 4, available: 2 }
+        },
+        activeRental: null,
+        history: []
+      };
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(storageKey, JSON.stringify(state));
+        storageStatus.textContent = "";
+      } catch {
+        storageStatus.textContent =
+          "This browser could not save the data. Keep this page open to retain your changes.";
+      }
+    }
+
+    const state = loadState();
+
+    function updateDisplay() {
+      for (const [id, station] of Object.entries(state.stations)) {
+        document.getElementById(`${id}-available`).textContent = station.available;
+        document.getElementById(`${id}-slots`).textContent =
+          station.capacity - station.available;
+        document.getElementById(`${id}-return`).disabled =
+          state.activeRental === null || station.available === station.capacity;
+      }
+
+      const selected = state.stations[scannedStationId];
+      rentButton.disabled =
+        !selected || state.activeRental !== null || selected.available === 0;
+    }
+
+    function formatHistoryTime(timestamp) {
+      return Number.isFinite(timestamp) ? new Date(timestamp).toLocaleString() : "—";
+    }
+
+    function addHistoryRow(record) {
+      const row = historyRows.insertRow();
+      row.insertCell().textContent = record.pickupStation;
+      row.insertCell().textContent = formatHistoryTime(record.pickupTime);
+      row.insertCell().textContent = record.returnStation;
+      row.insertCell().textContent = formatHistoryTime(record.returnTime);
+      row.insertCell().textContent = `${record.fee} CNY`;
+
+      const paymentStatus = row.insertCell();
+      paymentStatus.textContent = record.paid ? "Paid" : "Unpaid";
+
+      const paymentAction = row.insertCell();
+      if (!record.paid) {
+        const payButton = document.createElement("button");
+        payButton.type = "button";
+        payButton.textContent = "Simulate payment";
+        paymentAction.append(payButton);
+
+        payButton.addEventListener("click", () => {
+          record.paid = true;
+          saveState();
+          paymentStatus.textContent = "Paid";
+          paymentAction.textContent = "";
+          rentalStatus.textContent =
+            `Simulated payment completed: ${record.fee} CNY.`;
+        });
+      }
+
+      emptyHistory.hidden = true;
+      historyTable.hidden = false;
+    }
+
+    stationCode.addEventListener("input", () => {
+      scannedStationId = null;
+      scanStatus.textContent = "";
+      updateDisplay();
+    });
+
+    scanButton.addEventListener("click", () => {
+      scannedStationId = pickupCodes.get(stationCode.value.trim().toUpperCase()) ?? null;
+      scanStatus.textContent = scannedStationId
+        ? `Pickup station: ${state.stations[scannedStationId].name}.`
+        : "Unknown station code. Enter LIB or CTR.";
+      updateDisplay();
+    });
+
+    rentButton.addEventListener("click", () => {
+      const station = state.stations[scannedStationId];
+      if (!station || state.activeRental !== null || station.available === 0) {
+        return;
+      }
+
+      station.available -= 1;
+      state.activeRental = { pickupStation: station.name, startedAt: Date.now() };
+
+      saveState();
+      rentalStatus.textContent = `Rental started at ${station.name}.`;
+      updateDisplay();
+    });
+
+    function insertPowerBank(stationId) {
+      const station = state.stations[stationId];
+      if (state.activeRental === null || station.available === station.capacity) {
+        return;
+      }
+
+      const pickupTime = state.activeRental.startedAt;
+      const returnTime = Date.now();
+      const elapsed = returnTime - pickupTime;
+      const billedHours = Math.max(1, Math.ceil(elapsed / millisecondsPerHour));
+      const record = {
+        pickupStation: state.activeRental.pickupStation,
+        pickupTime,
+        returnStation: station.name,
+        returnTime,
+        fee: billedHours * hourlyRate,
+        paid: true
+      };
+
+      station.available += 1;
+      state.history.push(record);
+      state.activeRental = null;
+
+      saveState();
+      addHistoryRow(record);
+      rentalStatus.textContent = "";
+      updateDisplay();
+      updateRentalDue();
+      updateOperatorOverview();
+    }
+
+    for (const stationId of Object.keys(state.stations)) {
+      document.getElementById(`${stationId}-return`).addEventListener("click", () => {
+        insertPowerBank(stationId);
+      });
+    }
+
+    for (const record of state.history) {
+      addHistoryRow(record);
+    }
+
+    if (state.activeRental !== null) {
+      rentalStatus.textContent =
+        `Active rental from ${state.activeRental.pickupStation}.`;
+    }
+
+    updateDisplay();
+        const rentalDue = document.getElementById("rental-due");
+    const overdueDemoControl = document.getElementById("overdue-demo-control");
+    const overdueDemo = document.getElementById("overdue-demo");
+    const rentalPeriod = 24 * millisecondsPerHour;
+
+    function updateRentalDue() {
+      const rental = state.activeRental;
+      overdueDemoControl.hidden = rental === null;
+      let message = "No active rental.";
+
+      if (rental === null) {
+        overdueDemo.checked = false;
+      } else {
+        const dueAt = rental.startedAt + rentalPeriod;
+        const dueTime = new Date(dueAt).toLocaleString();
+        const overdue = Date.now() >= dueAt;
+        const label = overdueDemo.checked
+          ? "Overdue (demo preview)"
+          : overdue ? "Overdue" : "On time";
+
+        message = `${label}. Rented from ${rental.pickupStation}. Due: ${dueTime}.`;
+      }
+
+      if (rentalDue.textContent !== message) {
+        rentalDue.textContent = message;
+      }
+    }
+
+    rentButton.addEventListener("click", updateRentalDue);
+    overdueDemo.addEventListener("change", updateRentalDue);
+
+    updateRentalDue();
+    setInterval(updateRentalDue, 1000);
+        function updateOperatorOverview() {
+      const stations = Object.values(state.stations);
+      const available = stations.reduce((total, station) => total + station.available, 0);
+      const full = stations.filter((station) => station.available === station.capacity);
+      const pending = state.history.filter((record) => !record.paid);
+
+      document.getElementById("operator-available").textContent = available;
+      document.getElementById("operator-full").textContent = full.length;
+      document.getElementById("operator-completed").textContent = state.history.length;
+      document.getElementById("operator-pending").textContent = pending.length;
+    }
+
+    rentButton.addEventListener("click", updateOperatorOverview);
+    historyRows.addEventListener("click", updateOperatorOverview);
+
+    updateOperatorOverview();
+  </script>
+</body>
+</html>
