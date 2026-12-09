@@ -1,0 +1,258 @@
+<mxfile host="app.diagrams.net">
+  <diagram id="power-bank-wbs" name="Work Breakdown Structure">
+    <mxGraphModel dx="3869" dy="2000" grid="0" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="2048" pageHeight="1139" background="#ffffff" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="edge-section-1" edge="1" parent="1" source="project" style="noEdgeStyle=1;rounded=0;endArrow=none;startArrow=none;strokeColor=#62748e;strokeWidth=2.7;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;" target="section-1" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1024.5" y="225" />
+              <mxPoint x="210.5" y="225" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-task-1-1" edge="1" parent="1" source="section-1" style="noEdgeStyle=1;rounded=0;endArrow=none;startArrow=none;strokeColor=#62748e;strokeWidth=2.7;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;" target="task-1-1" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="210.5" y="399.5" />
+              <mxPoint x="40" y="399.5" />
+              <mxPoint x="40" y="457.5" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-task-1-2" edge="1" parent="1" source="section-1" style="noEdgeStyle=1;rounded=0;endArrow=none;startArrow=none;strokeColor=#62748e;strokeWidth=2.7;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;" target="task-1-2" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="210.5" y="399.5" />
+              <mxPoint x="40" y="399.5" />
+              <mxPoint x="40" y="568.5" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-task-1-3" edge="1" parent="1" source="section-1" style="noEdgeStyle=1;rounded=0;endArrow=none;startArrow=none;strokeColor=#62748e;strokeWidth=2.7;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;" target="task-1-3" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="210.5" y="399.5" />
+              <mxPoint x="40" y="399.5" />
+              <mxPoint x="40" y="679.5" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-section-2" edge="1" parent="1" source="project" style="noEdgeStyle=1;rounded=0;endArrow=none;startArrow=none;strokeColor=#62748e;strokeWidth=2.7;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;" target="section-2" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1024.5" y="225" />
+              <mxPoint x="617.5" y="225" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-task-2-1" edge="1" parent="1" source="section-2" style="noEdgeStyle=1;rounded=0;endArrow=none;startArrow=none;strokeColor=#62748e;strokeWidth=2.7;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;" target="task-2-1" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="617.5" y="399.5" />
+              <mxPoint x="447" y="399.5" />
+              <mxPoint x="447" y="457.5" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-section-3" edge="1" parent="1" source="project" style="noEdgeStyle=1;rounded=0;endArrow=none;startArrow=none;strokeColor=#62748e;strokeWidth=2.7;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;" target="section-3" value="">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge-task-3-1" edge="1" parent="1" source="section-3" style="noEdgeStyle=1;rounded=0;endArrow=none;startArrow=none;strokeColor=#62748e;strokeWidth=2.7;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;" target="task-3-1" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1024.5" y="399.5" />
+              <mxPoint x="854" y="399.5" />
+              <mxPoint x="854" y="457.5" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-task-3-2" edge="1" parent="1" source="section-3" style="noEdgeStyle=1;rounded=0;endArrow=none;startArrow=none;strokeColor=#62748e;strokeWidth=2.7;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;" target="task-3-2" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1024.5" y="399.5" />
+              <mxPoint x="854" y="399.5" />
+              <mxPoint x="854" y="568.5" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-task-3-3" edge="1" parent="1" source="section-3" style="noEdgeStyle=1;rounded=0;endArrow=none;startArrow=none;strokeColor=#62748e;strokeWidth=2.7;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;" target="task-3-3" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1024.5" y="399.5" />
+              <mxPoint x="854" y="399.5" />
+              <mxPoint x="854" y="679.5" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-task-3-4" edge="1" parent="1" source="section-3" style="noEdgeStyle=1;rounded=0;endArrow=none;startArrow=none;strokeColor=#62748e;strokeWidth=2.7;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;" target="task-3-4" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1024.5" y="399.5" />
+              <mxPoint x="854" y="399.5" />
+              <mxPoint x="854" y="790.5" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-task-3-5" edge="1" parent="1" source="section-3" style="noEdgeStyle=1;rounded=0;endArrow=none;startArrow=none;strokeColor=#62748e;strokeWidth=2.7;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;" target="task-3-5" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1024.5" y="399.5" />
+              <mxPoint x="854" y="399.5" />
+              <mxPoint x="854" y="901.5" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-task-3-6" edge="1" parent="1" source="section-3" style="noEdgeStyle=1;rounded=0;endArrow=none;startArrow=none;strokeColor=#62748e;strokeWidth=2.7;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;" target="task-3-6" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1024.5" y="399.5" />
+              <mxPoint x="854" y="399.5" />
+              <mxPoint x="854" y="1012.5" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-section-4" edge="1" parent="1" source="project" style="noEdgeStyle=1;rounded=0;endArrow=none;startArrow=none;strokeColor=#62748e;strokeWidth=2.7;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;" target="section-4" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1024.5" y="225" />
+              <mxPoint x="1431.5" y="225" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-task-4-1" edge="1" parent="1" source="section-4" style="noEdgeStyle=1;rounded=0;endArrow=none;startArrow=none;strokeColor=#62748e;strokeWidth=2.7;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;" target="task-4-1" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1431.5" y="399.5" />
+              <mxPoint x="1261" y="399.5" />
+              <mxPoint x="1261" y="457.5" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-task-4-2" edge="1" parent="1" source="section-4" style="noEdgeStyle=1;rounded=0;endArrow=none;startArrow=none;strokeColor=#62748e;strokeWidth=2.7;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;" target="task-4-2" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1431.5" y="399.5" />
+              <mxPoint x="1261" y="399.5" />
+              <mxPoint x="1261" y="568.5" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-section-5" edge="1" parent="1" source="project" style="noEdgeStyle=1;rounded=0;endArrow=none;startArrow=none;strokeColor=#62748e;strokeWidth=2.7;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0.5;entryY=0;entryPerimeter=0;" target="section-5" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1024.5" y="225" />
+              <mxPoint x="1838.5" y="225" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-task-5-1" edge="1" parent="1" source="section-5" style="noEdgeStyle=1;rounded=0;endArrow=none;startArrow=none;strokeColor=#62748e;strokeWidth=2.7;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;" target="task-5-1" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1838.5" y="399.5" />
+              <mxPoint x="1668" y="399.5" />
+              <mxPoint x="1668" y="457.5" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-task-5-2" edge="1" parent="1" source="section-5" style="noEdgeStyle=1;rounded=0;endArrow=none;startArrow=none;strokeColor=#62748e;strokeWidth=2.7;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;" target="task-5-2" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1838.5" y="399.5" />
+              <mxPoint x="1668" y="399.5" />
+              <mxPoint x="1668" y="568.5" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-task-5-3" edge="1" parent="1" source="section-5" style="noEdgeStyle=1;rounded=0;endArrow=none;startArrow=none;strokeColor=#62748e;strokeWidth=2.7;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;" target="task-5-3" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1838.5" y="399.5" />
+              <mxPoint x="1668" y="399.5" />
+              <mxPoint x="1668" y="679.5" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge-task-5-4" edge="1" parent="1" source="section-5" style="noEdgeStyle=1;rounded=0;endArrow=none;startArrow=none;strokeColor=#62748e;strokeWidth=2.7;exitX=0.5;exitY=1;exitPerimeter=0;entryX=0;entryY=0.5;entryPerimeter=0;" target="task-5-4" value="">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1838.5" y="399.5" />
+              <mxPoint x="1668" y="399.5" />
+              <mxPoint x="1668" y="790.5" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="title" parent="1" style="align=center;verticalAlign=middle;whiteSpace=wrap;html=1;fontFamily=Arial;fontColor=#18243a;fontSize=36;fontStyle=1;spacing=0;shape=text;fillColor=none;strokeColor=none;" value="&lt;div style=&quot;line-height:43px&quot;&gt;Work Breakdown Structure (WBS)&lt;/div&gt;" vertex="1">
+          <mxGeometry height="52" width="1100" x="474.5" y="20" as="geometry" />
+        </mxCell>
+        <mxCell id="project" parent="1" style="align=center;verticalAlign=middle;whiteSpace=wrap;html=1;fontFamily=Arial;fontColor=#18243a;fontSize=31;fontStyle=1;spacing=0;rounded=1;absoluteArcSize=1;arcSize=26;fillColor=#dbe9fc;strokeColor=#a0b7dc;strokeWidth=2.7;" value="&lt;div style=&quot;line-height:39px&quot;&gt;Power Bank Rental System&lt;br&gt;38 estimated hours&lt;/div&gt;" vertex="1">
+          <mxGeometry height="91" width="658" x="695.5" y="89.5" as="geometry" />
+        </mxCell>
+        <mxCell id="section-1" parent="1" style="align=center;verticalAlign=middle;whiteSpace=wrap;html=1;fontFamily=Arial;fontColor=#18243a;fontSize=25;fontStyle=1;spacing=0;rounded=1;absoluteArcSize=1;arcSize=26;fillColor=#eaf2ff;strokeColor=#a0b7dc;strokeWidth=2.7;" value="&lt;div style=&quot;line-height:33px&quot;&gt;1. Requirements and&lt;br&gt;Modelling&lt;br&gt;8 h&lt;/div&gt;" vertex="1">
+          <mxGeometry height="108.5" width="369" x="26" y="262.5" as="geometry" />
+        </mxCell>
+        <mxCell id="task-1-1" parent="1" style="align=center;verticalAlign=middle;whiteSpace=wrap;html=1;fontFamily=Arial;fontColor=#18243a;fontSize=21;fontStyle=0;spacing=0;rounded=1;absoluteArcSize=1;arcSize=26;fillColor=#f7faff;strokeColor=#a0b7dc;strokeWidth=2.7;" value="&lt;div style=&quot;line-height:28.5px&quot;&gt;1.1 Requirements and&lt;br&gt;MoSCoW&lt;br&gt;2 h&lt;/div&gt;" vertex="1">
+          <mxGeometry height="88" width="332" x="63" y="413.5" as="geometry" />
+        </mxCell>
+        <mxCell id="task-1-2" parent="1" style="align=center;verticalAlign=middle;whiteSpace=wrap;html=1;fontFamily=Arial;fontColor=#18243a;fontSize=21;fontStyle=0;spacing=0;rounded=1;absoluteArcSize=1;arcSize=26;fillColor=#f7faff;strokeColor=#a0b7dc;strokeWidth=2.7;" value="&lt;div style=&quot;line-height:28.5px&quot;&gt;1.2 Use Cases and&lt;br&gt;User Stories&lt;br&gt;2 h&lt;/div&gt;" vertex="1">
+          <mxGeometry height="88" width="332" x="63" y="524.5" as="geometry" />
+        </mxCell>
+        <mxCell id="task-1-3" parent="1" style="align=center;verticalAlign=middle;whiteSpace=wrap;html=1;fontFamily=Arial;fontColor=#18243a;fontSize=21;fontStyle=0;spacing=0;rounded=1;absoluteArcSize=1;arcSize=26;fillColor=#f7faff;strokeColor=#a0b7dc;strokeWidth=2.7;" value="&lt;div style=&quot;line-height:28.5px&quot;&gt;1.3 UML Models&lt;br&gt;4 h&lt;/div&gt;" vertex="1">
+          <mxGeometry height="88" width="332" x="63" y="635.5" as="geometry" />
+        </mxCell>
+        <mxCell id="section-2" parent="1" style="align=center;verticalAlign=middle;whiteSpace=wrap;html=1;fontFamily=Arial;fontColor=#18243a;fontSize=25;fontStyle=1;spacing=0;rounded=1;absoluteArcSize=1;arcSize=26;fillColor=#eaf2ff;strokeColor=#a0b7dc;strokeWidth=2.7;" value="&lt;div style=&quot;line-height:33px&quot;&gt;2. Project Planning&lt;br&gt;2 h&lt;/div&gt;" vertex="1">
+          <mxGeometry height="108.5" width="369" x="433" y="262.5" as="geometry" />
+        </mxCell>
+        <mxCell id="task-2-1" parent="1" style="align=center;verticalAlign=middle;whiteSpace=wrap;html=1;fontFamily=Arial;fontColor=#18243a;fontSize=21;fontStyle=0;spacing=0;rounded=1;absoluteArcSize=1;arcSize=26;fillColor=#f7faff;strokeColor=#a0b7dc;strokeWidth=2.7;" value="&lt;div style=&quot;line-height:28.5px&quot;&gt;2.1 Plan, Schedule,&lt;br&gt;and Risks&lt;br&gt;2 h&lt;/div&gt;" vertex="1">
+          <mxGeometry height="88" width="332" x="470" y="413.5" as="geometry" />
+        </mxCell>
+        <mxCell id="section-3" parent="1" style="align=center;verticalAlign=middle;whiteSpace=wrap;html=1;fontFamily=Arial;fontColor=#18243a;fontSize=25;fontStyle=1;spacing=0;rounded=1;absoluteArcSize=1;arcSize=26;fillColor=#eaf2ff;strokeColor=#a0b7dc;strokeWidth=2.7;" value="&lt;div style=&quot;line-height:33px&quot;&gt;3. Prototype&lt;br&gt;Implementation&lt;br&gt;15 h&lt;/div&gt;" vertex="1">
+          <mxGeometry height="108.5" width="369" x="840" y="262.5" as="geometry" />
+        </mxCell>
+        <mxCell id="task-3-1" parent="1" style="align=center;verticalAlign=middle;whiteSpace=wrap;html=1;fontFamily=Arial;fontColor=#18243a;fontSize=21;fontStyle=0;spacing=0;rounded=1;absoluteArcSize=1;arcSize=26;fillColor=#f7faff;strokeColor=#a0b7dc;strokeWidth=2.7;" value="&lt;div style=&quot;line-height:28.5px&quot;&gt;3.1 Storage and&lt;br&gt;Account Access&lt;br&gt;3 h&lt;/div&gt;" vertex="1">
+          <mxGeometry height="88" width="332" x="877" y="413.5" as="geometry" />
+        </mxCell>
+        <mxCell id="task-3-2" parent="1" style="align=center;verticalAlign=middle;whiteSpace=wrap;html=1;fontFamily=Arial;fontColor=#18243a;fontSize=21;fontStyle=0;spacing=0;rounded=1;absoluteArcSize=1;arcSize=26;fillColor=#f7faff;strokeColor=#a0b7dc;strokeWidth=2.7;" value="&lt;div style=&quot;line-height:28.5px&quot;&gt;3.2 Station List and&lt;br&gt;QR Lookup&lt;br&gt;2 h&lt;/div&gt;" vertex="1">
+          <mxGeometry height="88" width="332" x="877" y="524.5" as="geometry" />
+        </mxCell>
+        <mxCell id="task-3-3" parent="1" style="align=center;verticalAlign=middle;whiteSpace=wrap;html=1;fontFamily=Arial;fontColor=#18243a;fontSize=21;fontStyle=0;spacing=0;rounded=1;absoluteArcSize=1;arcSize=26;fillColor=#f7faff;strokeColor=#a0b7dc;strokeWidth=2.7;" value="&lt;div style=&quot;line-height:28.5px&quot;&gt;3.3 Fees, Status, and&lt;br&gt;Simulated Clock&lt;br&gt;3 h&lt;/div&gt;" vertex="1">
+          <mxGeometry height="88" width="332" x="877" y="635.5" as="geometry" />
+        </mxCell>
+        <mxCell id="task-3-4" parent="1" style="align=center;verticalAlign=middle;whiteSpace=wrap;html=1;fontFamily=Arial;fontColor=#18243a;fontSize=21;fontStyle=0;spacing=0;rounded=1;absoluteArcSize=1;arcSize=26;fillColor=#f7faff;strokeColor=#a0b7dc;strokeWidth=2.7;" value="&lt;div style=&quot;line-height:28.5px&quot;&gt;3.4 Start Rental&lt;br&gt;2 h&lt;/div&gt;" vertex="1">
+          <mxGeometry height="88" width="332" x="877" y="746.5" as="geometry" />
+        </mxCell>
+        <mxCell id="task-3-5" parent="1" style="align=center;verticalAlign=middle;whiteSpace=wrap;html=1;fontFamily=Arial;fontColor=#18243a;fontSize=21;fontStyle=0;spacing=0;rounded=1;absoluteArcSize=1;arcSize=26;fillColor=#f7faff;strokeColor=#a0b7dc;strokeWidth=2.7;" value="&lt;div style=&quot;line-height:28.5px&quot;&gt;3.5 Return and&lt;br&gt;Settle Deposit&lt;br&gt;3 h&lt;/div&gt;" vertex="1">
+          <mxGeometry height="88" width="332" x="877" y="857.5" as="geometry" />
+        </mxCell>
+        <mxCell id="task-3-6" parent="1" style="align=center;verticalAlign=middle;whiteSpace=wrap;html=1;fontFamily=Arial;fontColor=#18243a;fontSize=21;fontStyle=0;spacing=0;rounded=1;absoluteArcSize=1;arcSize=26;fillColor=#f7faff;strokeColor=#a0b7dc;strokeWidth=2.7;" value="&lt;div style=&quot;line-height:28.5px&quot;&gt;3.6 User Records and&lt;br&gt;Admin Tools&lt;br&gt;2 h&lt;/div&gt;" vertex="1">
+          <mxGeometry height="88" width="332" x="877" y="968.5" as="geometry" />
+        </mxCell>
+        <mxCell id="section-4" parent="1" style="align=center;verticalAlign=middle;whiteSpace=wrap;html=1;fontFamily=Arial;fontColor=#18243a;fontSize=25;fontStyle=1;spacing=0;rounded=1;absoluteArcSize=1;arcSize=26;fillColor=#eaf2ff;strokeColor=#a0b7dc;strokeWidth=2.7;" value="&lt;div style=&quot;line-height:33px&quot;&gt;4. Verification&lt;br&gt;and Testing&lt;br&gt;5 h&lt;/div&gt;" vertex="1">
+          <mxGeometry height="108.5" width="369" x="1247" y="262.5" as="geometry" />
+        </mxCell>
+        <mxCell id="task-4-1" parent="1" style="align=center;verticalAlign=middle;whiteSpace=wrap;html=1;fontFamily=Arial;fontColor=#18243a;fontSize=21;fontStyle=0;spacing=0;rounded=1;absoluteArcSize=1;arcSize=26;fillColor=#f7faff;strokeColor=#a0b7dc;strokeWidth=2.7;" value="&lt;div style=&quot;line-height:28.5px&quot;&gt;4.1 Prepare Test Cases&lt;br&gt;2 h&lt;/div&gt;" vertex="1">
+          <mxGeometry height="88" width="332" x="1284" y="413.5" as="geometry" />
+        </mxCell>
+        <mxCell id="task-4-2" parent="1" style="align=center;verticalAlign=middle;whiteSpace=wrap;html=1;fontFamily=Arial;fontColor=#18243a;fontSize=21;fontStyle=0;spacing=0;rounded=1;absoluteArcSize=1;arcSize=26;fillColor=#f7faff;strokeColor=#a0b7dc;strokeWidth=2.7;" value="&lt;div style=&quot;line-height:28.5px&quot;&gt;4.2 Verify, Fix, and Retest&lt;br&gt;3 h&lt;/div&gt;" vertex="1">
+          <mxGeometry height="88" width="332" x="1284" y="524.5" as="geometry" />
+        </mxCell>
+        <mxCell id="section-5" parent="1" style="align=center;verticalAlign=middle;whiteSpace=wrap;html=1;fontFamily=Arial;fontColor=#18243a;fontSize=25;fontStyle=1;spacing=0;rounded=1;absoluteArcSize=1;arcSize=26;fillColor=#eaf2ff;strokeColor=#a0b7dc;strokeWidth=2.7;" value="&lt;div style=&quot;line-height:33px&quot;&gt;5. Report and&lt;br&gt;Submission&lt;br&gt;8 h&lt;/div&gt;" vertex="1">
+          <mxGeometry height="108.5" width="369" x="1654" y="262.5" as="geometry" />
+        </mxCell>
+        <mxCell id="task-5-1" parent="1" style="align=center;verticalAlign=middle;whiteSpace=wrap;html=1;fontFamily=Arial;fontColor=#18243a;fontSize=21;fontStyle=0;spacing=0;rounded=1;absoluteArcSize=1;arcSize=26;fillColor=#f7faff;strokeColor=#a0b7dc;strokeWidth=2.7;" value="&lt;div style=&quot;line-height:28.5px&quot;&gt;5.1 Assemble Final Report&lt;br&gt;3 h&lt;/div&gt;" vertex="1">
+          <mxGeometry height="88" width="332" x="1691" y="413.5" as="geometry" />
+        </mxCell>
+        <mxCell id="task-5-2" parent="1" style="align=center;verticalAlign=middle;whiteSpace=wrap;html=1;fontFamily=Arial;fontColor=#18243a;fontSize=21;fontStyle=0;spacing=0;rounded=1;absoluteArcSize=1;arcSize=26;fillColor=#f7faff;strokeColor=#a0b7dc;strokeWidth=2.7;" value="&lt;div style=&quot;line-height:28.5px&quot;&gt;5.2 Prepare Slides and&lt;br&gt;Demo Script&lt;br&gt;2 h&lt;/div&gt;" vertex="1">
+          <mxGeometry height="88" width="332" x="1691" y="524.5" as="geometry" />
+        </mxCell>
+        <mxCell id="task-5-3" parent="1" style="align=center;verticalAlign=middle;whiteSpace=wrap;html=1;fontFamily=Arial;fontColor=#18243a;fontSize=21;fontStyle=0;spacing=0;rounded=1;absoluteArcSize=1;arcSize=26;fillColor=#f7faff;strokeColor=#a0b7dc;strokeWidth=2.7;" value="&lt;div style=&quot;line-height:28.5px&quot;&gt;5.3 Rehearse Demo and Q&amp;amp;A&lt;br&gt;2 h&lt;/div&gt;" vertex="1">
+          <mxGeometry height="88" width="332" x="1691" y="635.5" as="geometry" />
+        </mxCell>
+        <mxCell id="task-5-4" parent="1" style="align=center;verticalAlign=middle;whiteSpace=wrap;html=1;fontFamily=Arial;fontColor=#18243a;fontSize=21;fontStyle=0;spacing=0;rounded=1;absoluteArcSize=1;arcSize=26;fillColor=#f7faff;strokeColor=#a0b7dc;strokeWidth=2.7;" value="&lt;div style=&quot;line-height:28.5px&quot;&gt;5.4 Verify Files and Submit&lt;br&gt;1 h&lt;/div&gt;" vertex="1">
+          <mxGeometry height="88" width="332" x="1691" y="746.5" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
