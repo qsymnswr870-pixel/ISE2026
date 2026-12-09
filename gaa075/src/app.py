@@ -1,19 +1,27 @@
+import argparse
 import sqlite3
 import tkinter as tk
+from datetime import datetime, timezone
 from pathlib import Path
 from tkinter import messagebox, ttk
 
 from accounts import Account, DATABASE_PATH, authenticate, initialize_database
+from pricing import DAY_SECONDS, HOUR_SECONDS
+from rental_clock import RentalClock, TEST_DATABASE_PATH
+from rentals import initialize_rentals
 from stations import DEMO_LOCATIONS, initialize_stations, nearby_stations, station_from_qr
 
 
 class RentalApp:
-    def __init__(self, root: tk.Tk, database_path: Path = DATABASE_PATH) -> None:
+    def __init__(self, root: tk.Tk, database_path: Path | None = None, *, test_mode: bool = False) -> None:
         self.root = root
-        self.database_path = database_path
+        default_path = TEST_DATABASE_PATH if test_mode else DATABASE_PATH
+        self.database_path = default_path if database_path is None else database_path
         self.account: Account | None = None
-        initialize_database(database_path)
-        initialize_stations(database_path)
+        initialize_database(self.database_path)
+        initialize_stations(self.database_path)
+        initialize_rentals(self.database_path)
+        self.clock = RentalClock(self.database_path, test_mode=test_mode)
 
         root.title("Power Bank Rental System")
         root.geometry("760x560")
@@ -75,6 +83,8 @@ class RentalApp:
         ttk.Label(self.panel, text=f"Signed in as {self.account.username}.", style="Panel.TLabel").pack(anchor="w", pady=(6, 24))
         if self.account.role == "User":
             self.show_stations()
+        elif self.clock.test_mode:
+            self.show_demo_clock()
         ttk.Button(self.panel, text="Sign out", command=self.sign_out).pack(anchor="w", pady=(12, 0))
 
     def show_stations(self) -> None:
@@ -139,15 +149,43 @@ class RentalApp:
             self.station_table.see(row)
         self.qr_result.configure(style="Panel.TLabel", text=f"Station identified: {station.name}")
 
+    def show_demo_clock(self) -> None:
+        clock_panel = ttk.LabelFrame(self.panel, text="Simulated clock", padding=12)
+        clock_panel.pack(fill="x")
+        self.clock_display = ttk.Label(clock_panel, text=self.clock_text())
+        self.clock_display.pack(anchor="w", pady=(0, 8))
+        advances = ttk.Frame(clock_panel)
+        advances.pack(anchor="w")
+        for label, seconds in (("+1 second", 1), ("+1 minute", 60),
+                               ("+1 hour", HOUR_SECONDS), ("+24 hours", DAY_SECONDS)):
+            ttk.Button(advances, text=label, command=lambda value=seconds: self.advance_clock(value)).pack(
+                side="left", padx=(0, 6)
+            )
+
+    def clock_text(self) -> str:
+        return datetime.fromtimestamp(self.clock.now(), timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
+
+    def advance_clock(self, seconds: int) -> None:
+        if self.account is None or self.account.role != "Admin" or not self.clock.test_mode:
+            return
+        self.clock.advance(seconds)
+        self.clock_display.configure(text=self.clock_text())
+
     def sign_out(self) -> None:
         self.account = None
         self.show_sign_in()
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description="Run the Power Bank Rental System.")
+    parser.add_argument(
+        "--test-mode", "--demo-mode", action="store_true",
+        help="Use a separate test database with a persistent simulated clock.",
+    )
+    args = parser.parse_args()
     root = tk.Tk()
     try:
-        RentalApp(root)
+        RentalApp(root, test_mode=args.test_mode)
     except (OSError, sqlite3.Error) as error:
         messagebox.showerror("Startup failed", str(error), parent=root)
         root.destroy()
