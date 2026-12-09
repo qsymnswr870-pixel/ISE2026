@@ -1,0 +1,63 @@
+import sqlite3
+from contextlib import closing
+from pathlib import Path
+
+from accounts import DATABASE_PATH
+from pricing import DEPOSIT_CNY, OVERDUE_AFTER_SECONDS, PURCHASE_AT_SECONDS
+
+
+def initialize_rentals(path: Path = DATABASE_PATH) -> None:
+    with closing(sqlite3.connect(path)) as connection, connection:
+        connection.execute("PRAGMA foreign_keys = ON")
+        connection.execute(
+            """
+            CREATE TABLE IF NOT EXISTS rentals (
+                id INTEGER PRIMARY KEY,
+                username TEXT NOT NULL REFERENCES accounts(username),
+                power_bank_id TEXT NOT NULL REFERENCES power_banks(id),
+                pickup_station_id INTEGER NOT NULL REFERENCES stations(id),
+                return_station_id INTEGER REFERENCES stations(id),
+                started_at INTEGER NOT NULL,
+                closed_at INTEGER CHECK (closed_at >= started_at),
+                deposit_cny INTEGER NOT NULL CHECK (deposit_cny > 0),
+                fee_cny INTEGER CHECK (fee_cny BETWEEN 0 AND deposit_cny),
+                refund_cny INTEGER CHECK (refund_cny BETWEEN 0 AND deposit_cny),
+                status TEXT NOT NULL CHECK (status IN ('Active', 'Overdue', 'Returned', 'Purchased')),
+                CHECK ((closed_at IS NULL) = (status IN ('Active', 'Overdue'))),
+                CHECK ((return_station_id IS NOT NULL) = (status = 'Returned')),
+                CHECK ((fee_cny IS NULL) = (closed_at IS NULL)),
+                CHECK ((refund_cny IS NULL) = (closed_at IS NULL)),
+                CHECK (fee_cny + refund_cny = deposit_cny)
+            )
+            """
+        )
+        connection.execute(
+            "CREATE UNIQUE INDEX IF NOT EXISTS one_open_rental_per_user ON rentals(username) WHERE closed_at IS NULL"
+        )
+        connection.execute(
+            "CREATE UNIQUE INDEX IF NOT EXISTS one_open_rental_per_bank ON rentals(power_bank_id) WHERE closed_at IS NULL"
+        )
+
+
+def refresh_open_rentals(connection: sqlite3.Connection, now: int, username: str | None = None) -> None:
+    """Persist time-driven changes inside the caller's transaction."""
+    purchases = connection.execute(
+        """
+        UPDATE rentals
+        SET status = 'Purchased', closed_at = started_at + ?, fee_cny = ?, refund_cny = 0
+        WHERE closed_at IS NULL AND started_at <= ? AND (? IS NULL OR username = ?)
+        RETURNING power_bank_id
+        """,
+        (PURCHASE_AT_SECONDS, DEPOSIT_CNY, now - PURCHASE_AT_SECONDS, username, username),
+    ).fetchall()
+    connection.executemany(
+        "UPDATE power_banks SET status = 'Sold', station_id = NULL WHERE id = ?",
+        purchases,
+    )
+    connection.execute(
+        """
+        UPDATE rentals SET status = 'Overdue'
+        WHERE status = 'Active' AND started_at < ? AND (? IS NULL OR username = ?)
+        """,
+        (now - OVERDUE_AFTER_SECONDS, username, username),
+    )
