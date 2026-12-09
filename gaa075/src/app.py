@@ -6,9 +6,9 @@ from pathlib import Path
 from tkinter import messagebox, ttk
 
 from accounts import Account, DATABASE_PATH, authenticate, initialize_database
-from pricing import DAY_SECONDS, HOUR_SECONDS
+from pricing import DAILY_CAP_CNY, DAY_SECONDS, DEPOSIT_CNY, FREE_SECONDS, HOURLY_RATE_CNY, HOUR_SECONDS
 from rental_clock import RentalClock, TEST_DATABASE_PATH
-from rentals import initialize_rentals
+from rentals import initialize_rentals, start_rental
 from stations import DEMO_LOCATIONS, initialize_stations, nearby_stations, station_from_qr
 
 
@@ -24,8 +24,8 @@ class RentalApp:
         self.clock = RentalClock(self.database_path, test_mode=test_mode)
 
         root.title("Power Bank Rental System")
-        root.geometry("760x560")
-        root.minsize(680, 510)
+        root.geometry("780x620")
+        root.minsize(700, 560)
         root.configure(background="#eaf0f8")
 
         style = ttk.Style(root)
@@ -123,7 +123,26 @@ class RentalApp:
         self.qr_entry.bind("<Return>", self.check_station_qr)
         ttk.Button(qr_row, text="Check QR code", command=self.check_station_qr).pack(side="left")
         self.qr_result = ttk.Label(self.panel, style="Panel.TLabel", text="Enter a demo QR code from the table.")
-        self.qr_result.pack(anchor="w", pady=(5, 0))
+        self.qr_result.pack(anchor="w", pady=(5, 8))
+        ttk.Label(
+            self.panel,
+            text=(
+                f"First {FREE_SECONDS // 60} minutes free. Then {HOURLY_RATE_CNY} CNY per started hour, "
+                f"up to {DAILY_CAP_CNY} CNY per 24 hours.\nSimulated deposit: {DEPOSIT_CNY} CNY."
+            ),
+            style="Panel.TLabel",
+            wraplength=540,
+        ).pack(anchor="w")
+        rental_actions = ttk.Frame(self.panel, style="Panel.TFrame")
+        rental_actions.pack(fill="x", pady=(7, 0))
+        ttk.Button(
+            rental_actions, text="Rent power bank", style="Primary.TButton", command=self.rent_power_bank
+        ).pack(side="left")
+        self.deposit_failure = tk.BooleanVar(master=self.root, value=False)
+        if self.clock.test_mode:
+            ttk.Checkbutton(
+                rental_actions, text="Simulate deposit failure", variable=self.deposit_failure
+            ).pack(side="left", padx=(12, 0))
         self.refresh_stations()
 
     def refresh_stations(self, _event: tk.Event | None = None) -> None:
@@ -147,7 +166,21 @@ class RentalApp:
         if self.station_table.exists(row):
             self.station_table.selection_set(row)
             self.station_table.see(row)
-        self.qr_result.configure(style="Panel.TLabel", text=f"Station identified: {station.name}")
+        self.qr_result.configure(
+            style="Panel.TLabel", text=f"Station identified: {station.name} ({station.available_banks} available)"
+        )
+
+    def rent_power_bank(self) -> None:
+        if self.account is None or self.account.role != "User":
+            return
+        result = start_rental(
+            self.account, self.qr_entry.get(), self.clock.now(), self.database_path,
+            simulate_deposit_failure=self.clock.test_mode and self.deposit_failure.get(),
+        )
+        if result.rental_id is not None:
+            self.refresh_stations()
+        style = "Panel.TLabel" if result.rental_id is not None else "Error.TLabel"
+        self.qr_result.configure(style=style, text=result.message)
 
     def show_demo_clock(self) -> None:
         clock_panel = ttk.LabelFrame(self.panel, text="Simulated clock", padding=12)

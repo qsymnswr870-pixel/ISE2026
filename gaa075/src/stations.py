@@ -97,10 +97,14 @@ def nearby_stations(
     return sorted(results, key=lambda item: (item[1], item[0].name, item[0].id))
 
 
+def find_station_by_qr(connection: sqlite3.Connection, qr_code: str) -> Station | None:
+    row = connection.execute(
+        "SELECT * FROM station_availability WHERE qr_code = ?",
+        (qr_code.strip().upper(),),
+    ).fetchone()
+    return Station(*row) if row else None
+
+
 def station_from_qr(qr_code: str, path: Path = DATABASE_PATH) -> Station | None:
     with closing(sqlite3.connect(path)) as connection:
-        row = connection.execute(
-            "SELECT * FROM station_availability WHERE qr_code = ?",
-            (qr_code.strip().upper(),),
-        ).fetchone()
-    return Station(*row) if row else None
+        return find_station_by_qr(connection, qr_code)
