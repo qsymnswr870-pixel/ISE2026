@@ -4,6 +4,7 @@ from pathlib import Path
 from tkinter import messagebox, ttk
 
 from accounts import Account, DATABASE_PATH, authenticate, initialize_database
+from stations import DEMO_LOCATIONS, initialize_stations, nearby_stations, station_from_qr
 
 
 class RentalApp:
@@ -12,10 +13,11 @@ class RentalApp:
         self.database_path = database_path
         self.account: Account | None = None
         initialize_database(database_path)
+        initialize_stations(database_path)
 
         root.title("Power Bank Rental System")
-        root.geometry("620x440")
-        root.minsize(500, 380)
+        root.geometry("760x560")
+        root.minsize(680, 510)
         root.configure(background="#eaf0f8")
 
         style = ttk.Style(root)
@@ -71,7 +73,71 @@ class RentalApp:
         self.clear_panel()
         ttk.Label(self.panel, text=f"{self.account.role} workspace", style="Title.TLabel").pack(anchor="w")
         ttk.Label(self.panel, text=f"Signed in as {self.account.username}.", style="Panel.TLabel").pack(anchor="w", pady=(6, 24))
-        ttk.Button(self.panel, text="Sign out", style="Primary.TButton", command=self.sign_out).pack(anchor="w")
+        if self.account.role == "User":
+            self.show_stations()
+        ttk.Button(self.panel, text="Sign out", command=self.sign_out).pack(anchor="w", pady=(12, 0))
+
+    def show_stations(self) -> None:
+        location_row = ttk.Frame(self.panel, style="Panel.TFrame")
+        location_row.pack(fill="x", pady=(0, 10))
+        ttk.Label(location_row, text="Simulated location", style="Panel.TLabel").pack(side="left")
+        self.location = ttk.Combobox(location_row, values=tuple(DEMO_LOCATIONS), state="readonly")
+        self.location.current(0)
+        self.location.pack(side="left", padx=(10, 0))
+        self.location.bind("<<ComboboxSelected>>", self.refresh_stations)
+
+        table_row = ttk.Frame(self.panel, style="Panel.TFrame")
+        table_row.pack(fill="both", expand=True, pady=(0, 12))
+        headings = (
+            ("station", "Station", 140),
+            ("distance", "Distance", 75),
+            ("available", "Available banks", 110),
+            ("slots", "Free slots", 75),
+            ("qr", "Demo QR code", 94),
+        )
+        columns = tuple(column for column, _, _ in headings)
+        self.station_table = ttk.Treeview(table_row, columns=columns, show="headings", height=5)
+        for column, title, width in headings:
+            self.station_table.heading(column, text=title)
+            self.station_table.column(column, width=width, minwidth=width, anchor="w")
+        scrollbar = ttk.Scrollbar(table_row, orient="vertical", command=self.station_table.yview)
+        self.station_table.configure(yscrollcommand=scrollbar.set)
+        scrollbar.pack(side="right", fill="y")
+        self.station_table.pack(side="left", expand=True, fill="both")
+
+        qr_row = ttk.Frame(self.panel, style="Panel.TFrame")
+        qr_row.pack(fill="x")
+        ttk.Label(qr_row, text="Simulated QR scan", style="Panel.TLabel").pack(side="left")
+        self.qr_entry = ttk.Entry(qr_row, width=17)
+        self.qr_entry.pack(side="left", padx=10)
+        self.qr_entry.bind("<Return>", self.check_station_qr)
+        ttk.Button(qr_row, text="Check QR code", command=self.check_station_qr).pack(side="left")
+        self.qr_result = ttk.Label(self.panel, style="Panel.TLabel", text="Enter a demo QR code from the table.")
+        self.qr_result.pack(anchor="w", pady=(5, 0))
+        self.refresh_stations()
+
+    def refresh_stations(self, _event: tk.Event | None = None) -> None:
+        for item in self.station_table.get_children():
+            self.station_table.delete(item)
+        for station, distance in nearby_stations(DEMO_LOCATIONS[self.location.get()], self.database_path):
+            self.station_table.insert(
+                "", "end", iid=str(station.id),
+                values=(station.name, f"{distance:.2f} km", station.available_banks, station.free_slots, station.qr_code),
+            )
+
+    def check_station_qr(self, _event: tk.Event | None = None) -> None:
+        if self.account is None or self.account.role != "User":
+            return
+        station = station_from_qr(self.qr_entry.get(), self.database_path)
+        if station is None:
+            self.station_table.selection_set(())
+            self.qr_result.configure(style="Error.TLabel", text="Invalid or unknown station QR code.")
+            return
+        row = str(station.id)
+        if self.station_table.exists(row):
+            self.station_table.selection_set(row)
+            self.station_table.see(row)
+        self.qr_result.configure(style="Panel.TLabel", text=f"Station identified: {station.name}")
 
     def sign_out(self) -> None:
         self.account = None
