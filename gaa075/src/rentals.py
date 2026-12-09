@@ -1,9 +1,11 @@
 import sqlite3
 from contextlib import closing
+from dataclasses import dataclass
 from pathlib import Path
 
-from accounts import DATABASE_PATH
+from accounts import Account, DATABASE_PATH
 from pricing import DEPOSIT_CNY, OVERDUE_AFTER_SECONDS, PURCHASE_AT_SECONDS
+from stations import find_station_by_qr
 
 
 def initialize_rentals(path: Path = DATABASE_PATH) -> None:
@@ -61,3 +63,68 @@ def refresh_open_rentals(connection: sqlite3.Connection, now: int, username: str
         """,
         (now - OVERDUE_AFTER_SECONDS, username, username),
     )
+
+
+@dataclass(frozen=True)
+class RentalStartResult:
+    message: str
+    rental_id: int | None = None
+
+
+def start_rental(
+    account: Account,
+    qr_code: str,
+    now: int,
+    path: Path = DATABASE_PATH,
+    *,
+    simulate_deposit_failure: bool = False,
+) -> RentalStartResult:
+    if account.role != "User":
+        return RentalStartResult("Sign in as a User to rent a power bank.")
+
+    with closing(sqlite3.connect(path)) as connection, connection:
+        connection.execute("PRAGMA foreign_keys = ON")
+        connection.execute("BEGIN IMMEDIATE")
+        station = find_station_by_qr(connection, qr_code)
+        if station is None:
+            return RentalStartResult("Invalid or unknown station QR code.")
+
+        refresh_open_rentals(connection, now, account.username)
+        open_rental = connection.execute(
+            "SELECT 1 FROM rentals WHERE username = ? AND closed_at IS NULL",
+            (account.username,),
+        ).fetchone()
+        if open_rental:
+            return RentalStartResult("You already have an open rental.")
+
+        bank = connection.execute(
+            """
+            SELECT id FROM power_banks
+            WHERE station_id = ? AND status = 'Available'
+            ORDER BY id LIMIT 1
+            """,
+            (station.id,),
+        ).fetchone()
+        if bank is None:
+            return RentalStartResult(f"No power banks available at {station.name}.")
+        if simulate_deposit_failure:
+            return RentalStartResult("Simulated deposit charge failed. Please try again.")
+
+        # The simulated charge has no external side effects. Save it with the rental and stock update.
+        power_bank_id = bank[0]
+        rental = connection.execute(
+            """
+            INSERT INTO rentals
+                (username, power_bank_id, pickup_station_id, started_at, deposit_cny, status)
+            VALUES (?, ?, ?, ?, ?, 'Active')
+            """,
+            (account.username, power_bank_id, station.id, now, DEPOSIT_CNY),
+        )
+        connection.execute(
+            "UPDATE power_banks SET station_id = NULL, status = 'Rented' WHERE id = ?",
+            (power_bank_id,),
+        )
+        return RentalStartResult(
+            f"Rental confirmed: {power_bank_id} from {station.name}. Deposit: {DEPOSIT_CNY} CNY.",
+            rental.lastrowid,
+        )
