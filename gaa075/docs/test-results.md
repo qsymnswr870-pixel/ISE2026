@@ -24,8 +24,8 @@ Run from the repository root with `python -B -m unittest discover -s gaa075/test
 | TC-12 | NFR-06 | Inspect both demo accounts for salted password hashes and plaintext passwords. | Pass. Both accounts had salted hashes and the database contained neither plaintext password. |
 | TC-13 | FR-08, NFR-04 | Send two return requests at the five-minute boundary. One return should succeed, with a single 99 CNY refund and one stock update. | Pass. Exactly one return completed with a 0 CNY fee and a 99 CNY refund. |
 | TC-14 | NFR-02 | Refresh the station list and the Admin rental list 20 times each with 20 stations and 500 sample rentals. At least 19 attempts per list should take two seconds or less. | Pass. Both lists met the target in 20 of 20 attempts. The slowest refreshes were 0.001 seconds for stations and 0.017 seconds for Admin rentals. |
-| TC-15 | NFR-03 | Give a first-time user the demo credentials and a test QR code. Time the full workflow from sign-in to return confirmation. The target is three minutes or less. | Pending. The workflow was demonstrated, and a timed first-time user test is still needed. |
+| TC-15 | NFR-03 | Give a first-time user the demo credentials and a test QR code. Time the full workflow from sign-in to return confirmation. The target is three minutes or less. | Pass. A first-time user completed the desktop sign-in, rental, and return workflow in approximately 1 min 40 sec. Campus Gate (ST-001) confirmed the return with a 0 CNY fee and a 99 CNY simulated refund. |
 
 ## Summary
 
-All 14 automated tests passed. The performance measurements cover database reads and desktop table updates on the test computer. The timed first-time user test is pending.
+All 14 automated tests passed. The performance measurements cover database reads and desktop table updates on the test computer. The first-time usability test passed with an approximate completion time of 1 min 40 sec (target: 3 min or less).
