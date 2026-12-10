@@ -1,0 +1,5 @@
+__pycache__/
+/powerbank.sqlite3
+/powerbank.sqlite3-*
+/powerbank-test.sqlite3
+/powerbank-test.sqlite3-*
