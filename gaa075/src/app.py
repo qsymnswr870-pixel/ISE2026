@@ -8,7 +8,7 @@ from tkinter import messagebox, ttk
 from accounts import Account, DATABASE_PATH, authenticate, initialize_database
 from pricing import DAILY_CAP_CNY, DAY_SECONDS, DEPOSIT_CNY, FREE_SECONDS, HOURLY_RATE_CNY, HOUR_SECONDS
 from rental_clock import RentalClock, TEST_DATABASE_PATH
-from rentals import initialize_rentals, start_rental
+from rentals import RentalResult, initialize_rentals, return_rental, start_rental
 from stations import DEMO_LOCATIONS, initialize_stations, nearby_stations, station_from_qr
 
 
@@ -122,7 +122,9 @@ class RentalApp:
         self.qr_entry.pack(side="left", padx=10)
         self.qr_entry.bind("<Return>", self.check_station_qr)
         ttk.Button(qr_row, text="Check QR code", command=self.check_station_qr).pack(side="left")
-        self.qr_result = ttk.Label(self.panel, style="Panel.TLabel", text="Enter a demo QR code from the table.")
+        self.qr_result = ttk.Label(
+            self.panel, style="Panel.TLabel", text="Enter a demo QR code from the table.", wraplength=560
+        )
         self.qr_result.pack(anchor="w", pady=(5, 8))
         ttk.Label(
             self.panel,
@@ -138,6 +140,9 @@ class RentalApp:
         ttk.Button(
             rental_actions, text="Rent power bank", style="Primary.TButton", command=self.rent_power_bank
         ).pack(side="left")
+        ttk.Button(
+            rental_actions, text="Return power bank", command=self.return_power_bank
+        ).pack(side="left", padx=(8, 0))
         self.deposit_failure = tk.BooleanVar(master=self.root, value=False)
         if self.clock.test_mode:
             ttk.Checkbutton(
@@ -177,6 +182,18 @@ class RentalApp:
             self.account, self.qr_entry.get(), self.clock.now(), self.database_path,
             simulate_deposit_failure=self.clock.test_mode and self.deposit_failure.get(),
         )
+        self.show_rental_result(result)
+
+    def return_power_bank(self) -> None:
+        if self.account is None or self.account.role != "User":
+            return
+        result = return_rental(
+            self.account, self.qr_entry.get(), self.clock.now(),
+            DEMO_LOCATIONS[self.location.get()], self.database_path,
+        )
+        self.show_rental_result(result)
+
+    def show_rental_result(self, result: RentalResult) -> None:
         if result.rental_id is not None:
             self.refresh_stations()
         style = "Panel.TLabel" if result.rental_id is not None else "Error.TLabel"

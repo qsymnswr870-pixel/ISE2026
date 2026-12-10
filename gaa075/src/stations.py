@@ -92,7 +92,13 @@ def nearby_stations(
     location: tuple[float, float], path: Path = DATABASE_PATH
 ) -> list[tuple[Station, float]]:
     with closing(sqlite3.connect(path)) as connection:
-        stations = [Station(*row) for row in connection.execute("SELECT * FROM station_availability")]
+        return stations_by_distance(connection, location)
+
+
+def stations_by_distance(
+    connection: sqlite3.Connection, location: tuple[float, float]
+) -> list[tuple[Station, float]]:
+    stations = [Station(*row) for row in connection.execute("SELECT * FROM station_availability")]
     results = [(station, station.distance_from(location)) for station in stations]
     return sorted(results, key=lambda item: (item[1], item[0].name, item[0].id))
 
