@@ -194,3 +194,45 @@ def return_rental(
             f"Returned at {station.name}. Fee: {final_fee} CNY. Simulated refund: {refund} CNY.",
             rental_id,
         )
+
+
+
+@dataclass(frozen=True)
+class RentalRecord:
+    id: int
+    username: str
+    power_bank_id: str
+    status: str
+    started_at: int
+    closed_at: int | None
+    fee_cny: int
+    refund_cny: int | None
+
+
+def rental_history(
+    account: Account, now: int, path: Path = DATABASE_PATH, *, overdue_only: bool = False
+) -> list[RentalRecord]:
+    if account.role not in ("User", "Admin"):
+        raise PermissionError("Sign in to view rental records.")
+    if overdue_only and account.role != "Admin":
+        raise PermissionError("Only an Admin can filter all overdue rentals.")
+
+    username = account.username if account.role == "User" else None
+    with closing(sqlite3.connect(path)) as connection, connection:
+        refresh_open_rentals(connection, now, username)
+        rows = connection.execute(
+            """
+            SELECT id, username, power_bank_id, status, started_at, closed_at, fee_cny, refund_cny
+            FROM rentals
+            WHERE (? IS NULL OR username = ?) AND (? = 0 OR status = 'Overdue')
+            ORDER BY id DESC
+            """,
+            (username, username, overdue_only),
+        ).fetchall()
+    return [
+        RentalRecord(
+            rental_id, owner, bank, status, started, closed,
+            rental_fee_cny(now - started) if fee is None else fee, refund,
+        )
+        for rental_id, owner, bank, status, started, closed, fee, refund in rows
+    ]
