@@ -410,7 +410,15 @@ def main() -> None:
         "--test-mode", "--demo-mode", action="store_true",
         help="Use a separate test database with a persistent simulated clock.",
     )
+    parser.add_argument("--desktop", action="store_true", help="Open the earlier Tkinter interface.")
+    parser.add_argument("--port", type=int, default=8765, help="Local web server port.")
+    parser.add_argument("--no-browser", action="store_true", help="Print the local URL without opening it.")
     args = parser.parse_args()
+    if not args.desktop:
+        from web_app import main as run_web
+
+        run_web(test_mode=args.test_mode, port=args.port, open_browser=not args.no_browser)
+        return
     root = tk.Tk()
     try:
         RentalApp(root, test_mode=args.test_mode)

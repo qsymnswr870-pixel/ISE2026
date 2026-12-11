@@ -37,16 +37,16 @@
 | 1.2 | Requirements and modelling | Document use cases, user stories, and acceptance criteria. | 2 | Completed |
 | 1.3 | Requirements and modelling | Create and review one use case diagram, two activity diagrams, and two sequence diagrams. | 4 | Completed |
 | 2.1 | Project planning | Confirm submission timing and prepare the WBS, Gantt schedule, dependencies, and risk register. | 2 | In progress |
-| 3.1 | Prototype implementation | Set up persistent storage, demo accounts, sign-in, sign-out, role checks, and salted password hashes. Covers FR-12 and supports NFR-01, NFR-05, and NFR-06. | 3 | Planned |
-| 3.2 | Prototype implementation | Implement the nearby station list, station counts, and simulated QR station lookup. Covers FR-01 and FR-02. | 2 | Planned |
-| 3.3 | Prototype implementation | Implement fee calculation, overdue and Purchased status rules, and the simulated clock with restart persistence in test mode. Covers FR-05, FR-09, and FR-14. | 3 | Planned |
-| 3.4 | Prototype implementation | Implement battery selection, the one-open-rental check, the simulated 99 CNY deposit, and rental creation. Covers FR-03 and FR-04, using the status check from FR-09. | 2 | Planned |
-| 3.5 | Prototype implementation | Implement returns, full-station handling, final fee deduction, and simulated refunds. Covers FR-06 to FR-08, using FR-05 and FR-09. | 3 | Planned |
-| 3.6 | Prototype implementation | Implement the User rental history, the Admin station and rental views, the overdue filter, and validated inventory edits. Covers FR-10, FR-11, and FR-13. | 2 | Planned |
-| 4.1 | Verification and testing | Prepare test cases from the requirements and acceptance criteria. | 2 | Planned |
-| 4.2 | Verification and testing | Run functional and non-functional checks, record results, fix blocking defects, and retest affected flows. | 3 | Planned |
-| 5.1 | Report and submission | Assemble the final report, add verification results, and include the AI-use disclosure. | 3 | Planned |
-| 5.2 | Report and submission | Prepare at least 10 slides and a live demonstration script. | 2 | Planned |
+| 3.1 | Prototype implementation | Set up persistent storage, demo accounts, sign-in, sign-out, role checks, and salted password hashes. Covers FR-12 and supports NFR-01, NFR-05, and NFR-06. | 3 | Completed |
+| 3.2 | Prototype implementation | Implement the nearby station list, station counts, and simulated QR station lookup. Covers FR-01 and FR-02. | 2 | Completed |
+| 3.3 | Prototype implementation | Implement fee calculation, overdue and Purchased status rules, and the simulated clock with restart persistence in test mode. Covers FR-05, FR-09, and FR-14. | 3 | Completed |
+| 3.4 | Prototype implementation | Implement battery selection, the one-open-rental check, the simulated 99 CNY deposit, and rental creation. Covers FR-03 and FR-04, using the status check from FR-09. | 2 | Completed |
+| 3.5 | Prototype implementation | Implement returns, full-station handling, final fee deduction, and simulated refunds. Covers FR-06 to FR-08, using FR-05 and FR-09. | 3 | Completed |
+| 3.6 | Prototype implementation | Implement the User rental history, the Admin station and rental views, the overdue filter, and validated inventory edits. Covers FR-10, FR-11, and FR-13. | 2 | Completed |
+| 4.1 | Verification and testing | Prepare test cases from the requirements and acceptance criteria. | 2 | Completed |
+| 4.2 | Verification and testing | Run functional and non-functional checks, record results, fix blocking defects, and retest affected flows. | 3 | Completed |
+| 5.1 | Report and submission | Assemble the final report, add verification results, and include the AI-use disclosure. | 3 | Completed |
+| 5.2 | Report and submission | Prepare at least 10 slides and a live demonstration script. | 2 | Completed |
 | 5.3 | Report and submission | Rehearse the presentation and Q&A, and verify the demonstration with the prepared dataset. | 2 | Planned |
 | 5.4 | Report and submission | Check the electronic files and source code, prepare the printed report, and submit the deliverables. | 1 | Planned |
 | | | **Total estimated work** | **38** | **8 completed, 30 remaining** |

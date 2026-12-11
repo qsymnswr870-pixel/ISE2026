@@ -1,0 +1,109 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Power Bank Rental System</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+<div class="app">
+  <header>
+    <span class="logo" aria-hidden="true"></span>
+    <div><strong>Power Bank Rental</strong><span class="subtitle">Campus stations</span></div>
+    <div id="account" class="account" hidden>
+      <span id="account-role"></span><button id="sign-out">Sign out</button>
+    </div>
+  </header>
+
+  <main id="sign-in" class="login">
+    <form id="login-form" class="card login-card">
+      <h1>Sign in</h1>
+      <p>Use your demo account to access the rental system.</p>
+      <label>Email address<input name="email" type="email" placeholder="you@example.com" autocomplete="username" required></label>
+      <label>Password<input name="password" type="password" autocomplete="current-password" required></label>
+      <p id="login-error" class="feedback error" role="alert"></p>
+      <button class="primary" type="submit">Sign in</button>
+    </form>
+  </main>
+
+  <div id="workspace" hidden>
+    <nav aria-label="Workspace">
+      <button data-tab="stations">Stations</button>
+      <button data-tab="inventory">Inventory</button>
+      <button data-tab="records">My rentals</button>
+    </nav>
+    <main class="workspace">
+      <p id="workspace-status" class="feedback error" role="alert"></p>
+      <div id="stations" class="grid" hidden>
+        <section class="card">
+          <div class="section-heading">
+            <div><h2>Nearby stations</h2><p>Availability and return slots</p></div>
+            <label>Simulated location<select id="location"><option>Campus entrance</option><option>Student residence</option></select></label>
+          </div>
+          <div id="station-list" class="rows"></div>
+        </section>
+
+        <div class="stack">
+          <section class="card"><h2>Current rental</h2><div id="active-rental"></div></section>
+          <form id="qr-form" class="card">
+            <h2>Simulated QR scan</h2>
+            <label>Station code<input name="code" placeholder="ST-001" required autocomplete="off"></label>
+            <div class="actions">
+              <button type="submit" value="check-qr">Check QR</button>
+              <button type="submit" class="primary" value="rent">Rent power bank</button>
+              <button type="submit" value="return">Return power bank</button>
+            </div>
+            <label id="failure-option" class="checkbox" hidden><input name="simulate_failure" type="checkbox">Simulate deposit failure</label>
+            <p id="pricing"></p>
+            <p id="rental-feedback" class="feedback" role="status"></p>
+          </form>
+        </div>
+      </div>
+
+      <div id="inventory" class="stack" hidden>
+        <section class="card">
+          <div class="section-heading">
+            <div><h2>Station inventory</h2><p>Stations, available power banks, and return capacity</p></div>
+            <button id="add-station">Add station</button>
+          </div>
+          <div id="inventory-list" class="rows"></div>
+        </section>
+        <section class="card">
+          <div class="section-heading"><h2>Power banks</h2><button id="add-bank">Add power bank</button></div>
+          <div id="bank-list" class="rows"></div>
+        </section>
+        <section class="card" id="clock" hidden>
+          <div class="section-heading">
+            <div><h2>Simulated clock</h2><p id="clock-time"></p></div>
+            <label>Advance time<select id="advance">
+              <option value="">Choose a duration</option><option value="1">+1 second</option>
+              <option value="60">+1 minute</option><option value="3600">+1 hour</option>
+              <option value="86400">+24 hours</option><option value="172800">+48 hours</option>
+            </select></label>
+          </div>
+        </section>
+      </div>
+
+      <section id="records" class="card" hidden>
+        <div class="section-heading">
+          <div><h2 id="records-title">My rentals</h2><p>Rental status, fee, and refund</p></div>
+          <label id="filter-wrap" hidden>Status<select id="filter" aria-label="Status"><option value="">All statuses</option><option value="1">Overdue</option></select></label>
+        </div>
+        <div id="record-list" class="rows"></div>
+      </section>
+    </main>
+  </div>
+</div>
+
+<dialog id="editor">
+  <form id="editor-form">
+    <h2 id="editor-title"></h2>
+    <div id="editor-fields"></div>
+    <p id="editor-error" class="feedback error" role="alert"></p>
+    <div class="actions"><button id="cancel-editor" type="button">Cancel</button><button class="primary" type="submit">Save</button></div>
+  </form>
+</dialog>
+</body>
+</html>

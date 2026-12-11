@@ -2,7 +2,7 @@
 
 ## Test Setup
 
-The prototype was tested on Windows with Python 3.15.2, Tkinter, and SQLite. The automated tests used temporary databases with demo accounts and sample records. Simulated time was used for fee and rental status checks.
+The prototype was tested on Windows with Python 3.15.2 and SQLite. The original checks covered the Tkinter interface. The current browser interface was verified with Chromium from a clean copy of the application. The automated tests used temporary databases with demo accounts and sample records. Simulated time was used for fee and rental status checks.
 
 Run from the repository root with `python -B -m unittest discover -s gaa075/tests -v`.
 
@@ -26,6 +26,12 @@ Run from the repository root with `python -B -m unittest discover -s gaa075/test
 | TC-14 | NFR-02 | Refresh the station list and the Admin rental list 20 times each with 20 stations and 500 sample rentals. At least 19 attempts per list should take two seconds or less. | Pass. Both lists met the target in 20 of 20 attempts. The slowest refreshes were 0.001 seconds for stations and 0.017 seconds for Admin rentals. |
 | TC-15 | NFR-03 | Give a first-time user the demo credentials and a test QR code. Time the full workflow from sign-in to return confirmation. The target is three minutes or less. | Pass. A first-time user completed the desktop sign-in, rental, and return workflow in approximately 1 min 40 sec. Campus Gate (ST-001) confirmed the return with a 0 CNY fee and a 99 CNY simulated refund. |
 
+## Browser Interface Verification
+
+| ID | Requirements | Test and expected result | Actual result |
+|---|---|---|---|
+| WEB-01 | FR-03, FR-06–FR-08, FR-12, FR-14, NFR-01 | Reject unauthenticated and cross-origin actions. Sign in as each demo role, reject unauthorized role actions, rent at ST-001, reject a return to full ST-002, return at ST-001, and sign out. | Pass. The browser API enforced access and role checks, preserved the rental when ST-002 was full, recorded the 99 CNY refund, and invalidated the session on sign-out. |
+
 ## Summary
 
-All 14 automated tests passed. The performance measurements cover database reads and desktop table updates on the test computer. The first-time usability test passed with an approximate completion time of 1 min 40 sec (target: 3 min or less).
+All 15 automated tests passed, including the browser backend regression. The performance measurements cover database reads and desktop table updates on the test computer. The timed first-time usability result of approximately 1 min 40 sec was measured on the desktop interface. The browser interface was verified separately.
